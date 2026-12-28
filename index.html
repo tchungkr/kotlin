@@ -1,0 +1,2825 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kotlin 전범위 종합 실습 교과서 (기초 → 심화)</title>
+<style>
+/* ===== 기본 레이아웃 ===== */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+  background: #f0f2f5;
+  color: #24292f;
+}
+.wrap { display: flex; min-height: 100vh; }
+aside#sidebar {
+  width: 272px;
+  flex-shrink: 0;
+  background: #1b1f24;
+  color: #c9d1d9;
+  padding: 16px 0 40px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+aside#sidebar h1 { font-size: 16px; padding: 0 18px 8px; color: #7f52ff; margin: 4px 0 2px; }
+aside#sidebar .sub { font-size: 11.5px; padding: 0 18px 12px; color: #8b949e; border-bottom: 1px solid #30363d; }
+#nav { list-style: none; margin: 8px 0 0; padding: 0; }
+#nav > li { margin: 0; }
+#nav .grp {
+  width: 100%; text-align: left; background: none; border: none; color: #79c0ff;
+  font-weight: bold; font-size: 13px; padding: 9px 18px 5px; cursor: pointer; display: block;
+}
+#nav .grp:hover { color: #ffa657; }
+#nav ul { list-style: none; margin: 0; padding: 0 0 6px; }
+#nav ul a {
+  display: block; color: #c9d1d9; text-decoration: none; font-size: 12.5px;
+  padding: 4px 18px 4px 30px; line-height: 1.5;
+}
+#nav ul a:hover { background: #21262d; color: #fff; }
+#nav ul a.active { color: #ffa657; font-weight: bold; }
+main#content { flex: 1; padding: 34px 44px 80px; max-width: 1040px; }
+
+/* ===== 문서 공통 ===== */
+.part-title {
+  border-bottom: 4px solid #7f52ff; padding-bottom: 10px; margin: 30px 0 6px;
+  font-size: 27px; color: #7f52ff;
+}
+section.doc > h2 {
+  border-bottom: 3px solid #333; padding-bottom: 10px; margin: 14px 0 8px; font-size: 24px;
+}
+section.doc > p, section.doc li { font-size: 15.5px; line-height: 1.85; }
+section.doc h3 { font-size: 19px; margin: 30px 0 10px; color: #3a2b5f; }
+section.doc h4 { font-size: 16.5px; margin: 22px 0 8px; color: #444; }
+section.doc { margin-bottom: 60px; }
+code {
+  font-family: Consolas, 'D2Coding', monospace; background: #f3effb;
+  padding: 1.5px 6px; border-radius: 4px; font-size: 0.92em; color: #6b3fa0;
+}
+.inline-bad { color: #c0392b; }
+.inline-ok { color: #1a7f37; }
+.tag-new { display: inline-block; background: #7f52ff; color: #fff; font-size: 10.5px;
+  font-weight: bold; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+.tag-core { display: inline-block; background: #8250df; color: #fff; font-size: 10.5px;
+  font-weight: bold; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+
+/* ===== 학습 목표 / 설명 박스 ===== */
+.objectives {
+  background: #f5f7fa; border-left: 5px solid #555; padding: 14px 20px;
+  margin: 18px 0; line-height: 1.8; border-radius: 0 6px 6px 0;
+}
+.objectives strong { display: block; margin-bottom: 6px; }
+.explain {
+  background: #f1ebfa; border-left: 5px solid #7f52ff; padding: 12px 18px;
+  margin: 14px 0; line-height: 1.85; border-radius: 0 6px 6px 0;
+}
+.explain b { color: #5e35b1; }
+.warn {
+  background: #fdf3e7; border-left: 5px solid #d97706; padding: 12px 18px;
+  margin: 14px 0; line-height: 1.85; border-radius: 0 6px 6px 0;
+}
+.warn b { color: #b45309; }
+.cmp { background: #fff8dc; border: 1px solid #e0d6a0; padding: 12px 15px;
+  margin: 15px 0; line-height: 1.75; border-radius: 6px; }
+.cmp b { color: #8a6d1a; }
+
+/* ===== 비교 코드(2단) ===== */
+.cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.cmp-grid .col h5 { margin: 0 0 6px; font-size: 13px; color: #555; }
+.cmp-grid pre { margin: 0; }
+
+/* ===== 코드 블록 ===== */
+pre.code {
+  background: #1b1f24; color: #c9d1d9; padding: 14px 16px; border-radius: 8px;
+  overflow-x: auto; font-family: Consolas, 'D2Coding', monospace; font-size: 13.8px;
+  line-height: 1.65; margin: 12px 0;
+}
+pre.code .c  { color: #8b949e; font-style: italic; }      /* 주석 */
+pre.code .k  { color: #ff7b72; }                           /* 키워드 */
+pre.code .s  { color: #a5d6ff; }                           /* 문자열 */
+pre.code .n  { color: #79c0ff; }                           /* 이름/함수 */
+pre.code .m  { color: #d2a8ff; }                           /* 어노테이션/특수 */
+pre.code .t  { color: #ffa657; }                           /* 타입 */
+pre.code .x  { color: #f85149; font-weight: bold; }        /* 에러 라인 */
+
+/* ===== 실습 카드 ===== */
+.lab {
+  border: 1px solid #ccc; border-radius: 8px; padding: 15px; background: #f9f9f9; margin-bottom: 30px;
+}
+.lab-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.lab-head .badge {
+  background: #28a745; color: #fff; font-size: 11.5px; font-weight: bold;
+  padding: 2px 10px; border-radius: 12px; white-space: nowrap;
+}
+.lab-head .badge.core { background: #8250df; }
+.lab-head .badge.adv  { background: #7f52ff; }
+.lab-head h4 { margin: 0; font-size: 16.5px; }
+.lab-head .file { color: #888; font-size: 12.5px; font-family: Consolas, monospace; }
+.lab-desc { font-size: 14.5px; line-height: 1.8; margin: 8px 0 10px; }
+.howto {
+  background: #fff8dc; border: 1px solid #e0d6a0; padding: 10px 14px;
+  margin: 10px 0; line-height: 1.75; border-radius: 6px; font-size: 14px;
+}
+.lab textarea {
+  width: 100%; font-family: Consolas, 'D2Coding', monospace; font-size: 14px;
+  padding: 12px; border: 1px solid #ddd; border-radius: 4px; line-height: 1.6;
+  overflow: hidden; resize: vertical; background: #fff;
+}
+.lab .btns { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.lab button.run {
+  background: #28a745; color: #fff; border: none; padding: 8px 20px;
+  border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 14px;
+}
+.lab button.run:hover { background: #218838; }
+.lab button.reset {
+  background: #6c757d; color: #fff; border: none; padding: 8px 14px;
+  border-radius: 4px; cursor: pointer; font-size: 13px;
+}
+.lab button.reset:hover { background: #5a6268; }
+.out-label { margin-top: 10px; font-weight: bold; font-size: 13px; color: #555; }
+pre.out {
+  background: #1e1e1e; color: #00ff00; padding: 12px; border-radius: 4px; min-height: 64px;
+  overflow: auto; margin: 5px 0 0; font-family: Consolas, monospace; font-size: 13.5px;
+  white-space: pre-wrap; line-height: 1.6;
+}
+details.ans { margin-top: 10px; }
+details.ans summary { cursor: pointer; font-weight: bold; color: #5e35b1; font-size: 14px; }
+details.ans .ans-body { margin-top: 8px; }
+
+/* ===== 표 ===== */
+.tbl { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+.tbl th, .tbl td { border: 1px solid #d0d7de; padding: 7px 11px; text-align: left; line-height: 1.6; }
+.tbl th { background: #f0f2f5; }
+.tbl tr:nth-child(even) { background: #fafbfc; }
+
+/* ===== 기타 ===== */
+.toc-hint { font-size: 14px; color: #666; margin: 6px 0 18px; }
+.top-btn {
+  position: fixed; right: 26px; bottom: 26px; background: #24292f; color: #fff;
+  border: none; border-radius: 50%; width: 44px; height: 44px; font-size: 18px; cursor: pointer;
+  display: none; z-index: 30;
+}
+@media (max-width: 900px) {
+  aside#sidebar { display: none; }
+  main#content { padding: 20px 16px 60px; }
+  .cmp-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside id="sidebar">
+  <h1>🟣 Kotlin 종합 실습</h1>
+  <div class="sub">기초 → 핵심 → 심화 · Judge0 실습 연동</div>
+  <ul id="nav">
+    <li><button class="grp" data-t="g-p1">▼ PART 1 · 기초</button>
+      <ul id="g-p1">
+        <li><a href="#p1">1장 Kotlin이란 무엇인가</a></li>
+        <li><a href="#p2">2장 환경 설정과 도구</a></li>
+        <li><a href="#p3">3장 기본 문법 — 문장과 표현식</a></li>
+        <li><a href="#p4">4장 변수와 자료형</a></li>
+        <li><a href="#p5">5장 함수</a></li>
+      </ul>
+    </li>
+    <li><button class="grp" data-t="g-p2">▼ PART 2 · 핵심 ⭐</button>
+      <ul id="g-p2">
+        <li><a href="#p6">6장 제어문과 when</a></li>
+        <li><a href="#p7">7장 클래스와 객체 ⭐</a></li>
+        <li><a href="#p8">8장 상속과 인터페이스 ⭐</a></li>
+        <li><a href="#p9">9장 프로퍼티</a></li>
+        <li><a href="#p10">10장 데이터 클래스·SEALED·OBJECT ⭐</a></li>
+      </ul>
+    </li>
+    <li><button class="grp" data-t="g-p3">▼ PART 3 · 확장</button>
+      <ul id="g-p3">
+        <li><a href="#p11">11장 널 안전성 ⭐</a></li>
+        <li><a href="#p12">12장 예외 처리</a></li>
+        <li><a href="#p13">13장 컬렉션</a></li>
+        <li><a href="#p14">14장 람다와 고차 함수</a></li>
+      </ul>
+    </li>
+    <li><button class="grp" data-t="g-p4">▼ PART 4 · 완성</button>
+      <ul id="g-p4">
+        <li><a href="#p15">15장 확장 함수와 제네릭</a></li>
+        <li><a href="#p16">16장 연산자 오버로딩과 위임</a></li>
+        <li><a href="#p17">17장 패키지와 테스트</a></li>
+        <li><a href="#p18">18장 실전 프로젝트</a></li>
+      </ul>
+    </li>
+    <li><button class="grp" data-t="g-p5">▼ PART 5 · 심화</button>
+      <ul id="g-p5">
+        <li><a href="#p19">19장 컬렉션 연산 심화·시퀀스</a></li>
+        <li><a href="#p20">20장 스코프 함수</a></li>
+        <li><a href="#p21">21장 동시성 ⭐</a></li>
+      </ul>
+    </li>
+    <li><button class="grp" data-t="g-p6">▼ 부록</button>
+      <ul id="g-p6">
+        <li><a href="#cheat">치트시트 · Java→Kotlin 번역표</a></li>
+        <li><a href="#errfix">컴파일 에러 해결 가이드</a></li>
+      </ul>
+    </li>
+  </ul>
+</aside>
+
+<main id="content">
+<div id="top-anchor"></div>
+<p class="toc-hint">💡 모든 실습 코드는 <b>Judge0 CE의 Kotlin 2.1.10</b>으로 서버에서 실제 컴파일·실행됩니다. Python 등 추가 설치 없이 <code>file://</code>로 직접 열어도 동작합니다. 코드를 자유롭게 수정하고 <b>[Run]</b>을 눌러보세요. <b>❌ 표시 주석</b>을 풀어 컴파일 에러를 일부러 내보는 것도 최고의 학습법입니다.</p>
+
+<!-- ============================================================ -->
+<!-- PART 1 -->
+<!-- ============================================================ -->
+<h2 class="part-title" id="part-1">PART 1 · 기초</h2>
+
+<!-- ========== 1장 ========== -->
+<section class="doc" id="p1-sec">
+<h2 id="p1">1장. Kotlin이란 무엇인가?</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li>Kotlin의 4가지 설계 특징(간결함, 널 안전성, Java 100% 상호운용, 코루틴 기반 비동기)을 이해한다.</li>
+    <li>Java의 대표적인 런타임 크래시(NPE)가 Kotlin에서 <b>컴파일 에러</b>로 차단되는 것을 직접 관찰한다.</li>
+    <li>Java 코드와 Kotlin 코드의 대응 관계를 읽을 수 있다.</li>
+  </ul>
+</div>
+
+<p>Kotlin은 <b>간결하고 안전한</b> JVM 언어입니다. Java에서는 <code>NullPointerException</code>이 런타임에 터지지만, Kotlin은 <b>타입 시스템의 널 안전성</b>이 컴파일 시점에 널 위험을 차단합니다. 구글이 안드로이드 공식 언어로 채택했고 서버·멀티플랫폼으로 영역을 넓히고 있습니다.</p>
+
+<table class="tbl">
+  <tr><th>특징</th><th>Java</th><th>Kotlin</th></tr>
+  <tr><td>널 처리</td><td>참조형에 모두 null 가능</td><td>타입으로 구분 (<code>String</code> vs <code>String?</code>)</td></tr>
+  <tr><td>데이터 담는 클래스</td><td>직접 작성 (getter/setter/equals)</td><td><code>data class</code> 한 줄</td></tr>
+  <tr><td>세미콜론</td><td>필수</td><td>생략 (줄바꿈이 구분자)</td></tr>
+  <tr><td>switch / instanceof</td><td>문장, 타입별로 다름</td><td><code>when</code> / 스마트 캐스트로 통합</td></tr>
+  <tr><td>비동기</td><td>스레드 + 콜백</td><td><code>코루틴</code> (순차 코드처럼 작성)</td></tr>
+  <tr><td>Java 상호운용</td><td>—</td><td>100% — 기존 Java 라이브러리 그대로 사용</td></tr>
+</table>
+
+<h3>실습 1-1. Hello, World!와 첫 실행</h3>
+<div class="cmp-grid">
+  <div class="col"><h5>Java 버전</h5>
+<pre class="code"><span class="k">public class</span> <span class="t">Main</span> {
+    <span class="k">public static void</span> <span class="n">main</span>(<span class="t">String</span>[] args) {
+        <span class="t">System</span>.out.println(<span class="s">"Hello, World!"</span>);
+    }
+}</pre></div>
+  <div class="col"><h5>Kotlin 버전</h5>
+<pre class="code"><span class="k">fun</span> <span class="n">main</span>() {
+    <span class="n">println</span>(<span class="s">"Hello, World!"</span>)
+}</pre></div>
+</div>
+<div class="explain"><b>설명:</b> ① 클래스 선언 없이 <code>fun main()</code>으로 시작합니다(Kotlin 1.3+ — 매개변수 <code>args</code>도 생략 가능). ② <b>세미콜론이 없습니다</b> — 줄바꿈이 문장 구분자입니다. ③ <code>System.out.println</code>이 <code>println</code> 한 단어로 줄었습니다. ④ <code>"이름: ${변수}"</code> <b>문자열 템플릿</b>으로 <code>+ 연결</code> 대신 값을 바로 삽입합니다.</div>
+
+<div class="lab" data-lab="hello">
+  <div class="lab-head"><span class="badge">RUN</span><h4>Hello, World!와 문자열 템플릿</h4><span class="file">lab_1_1.kt</span></div>
+  <div class="lab-desc">문자열 템플릿의 다양한 형태를 확인합니다. <code>$변수</code>는 간단 삽입, <code>${식}</code>은 식 전체를 삽입합니다.</div>
+  <div class="howto"><b>실습 방법:</b> [Run]을 눌러 출력을 확인한 뒤, 템플릿 식을 바꿔가며 테스트해 보세요. 예: <code>"${"$"} {a+b}"</code> 대신 <code>"${'$'}{a + b}"</code>처럼 이스케이프도 가능합니다.</div>
+  <textarea spellcheck="false">fun main() {
+    println("Hello, World!")
+
+    // 문자열 템플릿: $변수
+    val a = 3
+    val b = 5
+    println("$a + $b = ${a + b}")   // 식은 ${ } 로 감쌈
+
+    // 이름 붙은 인자 없이도 포매팅이 간단
+    val name = "Kotlin"
+    println("안녕하세요, $name!")
+
+    // 컬렉션도 그대로 출력
+    val nums = listOf(1, 2, 3)
+    println("리스트 전체: $nums")
+
+    // 소수점 자릿수는 format 사용
+    val pi = 3.141592
+    println("pi = ${"%.2f".format(pi)}, 폭 10: ${"%10.2f".format(pi)}")
+
+    // print는 줄바꿈 없음
+    print("줄바꿈 없는 출력")
+    println(" ← 이어서 출력됨")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('hello')">Run (실행)</button><button class="reset" onclick="resetLab('hello')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-hello">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 1-2. Java의 NPE가 Kotlin에서는 어떻게 되는가 ⭐</h3>
+<div class="explain"><b>설명 — NullPointerException 문제:</b> Java에서 <code>String s = null; s.length();</code>는 컴파일이 통과되고 <b>런타임에 NPE로 크래시</b>합니다. Kotlin에서는 <code>val s: String = null</code>이 <b>컴파일 에러</b>이고, 널을 담으려면 <code>String?</code> 타입을 명시해야 하며, 널일 수 있는 값은 <code>s.length</code>를 직접 쓸 수 없습니다. 즉 <b>버그가 실행 전에 잡힙니다.</b></div>
+
+<div class="lab" data-lab="safety">
+  <div class="lab-head"><span class="badge core">CORE</span><h4>NPE 방지 실험</h4><span class="file">lab_1_2.kt</span></div>
+  <div class="lab-desc">먼저 안전한 코드를 실행하고, 그다음 주석을 해제해 <b>컴파일 에러 메시지</b>를 직접 확인합니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] → 정상 출력 확인. ② 아래 <code>❌</code> 줄의 주석을 제거하고 [Run] → <code>Null can not be a value of a non-null type</code> 에러를 확인. ③ 이 에러가 바로 Kotlin이 NPE를 원천 차단하는 장치입니다.</div>
+  <textarea spellcheck="false">fun main() {
+    val s: String = "hello"        // Non-null 타입
+    println("s = $s")              // ✅ OK
+
+    // ❌ 아래 주석을 해제해 보세요 — 컴파일 에러!
+    // val crash: String = null
+    // error: null can not be a value of a non-null type String
+
+    // 널을 담으려면 ? 타입
+    val maybe: String? = null
+    println("maybe 길이 = ${maybe?.length}")        // 널이면 null 반환
+    println("maybe 길이 = ${maybe?.length ?: 0}")    // 엘비스로 기본값
+
+    // ❌ 널 가능 값은 직접 접근 불가 — 주석 해제 시 컴파일 에러
+    // println(maybe.length)
+    // error: only safe (?.) or non-null asserted (!!.) calls are allowed
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('safety')">Run (실행)</button><button class="reset" onclick="resetLab('safety')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-safety">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+  <details class="ans"><summary>📖 예상 결과와 의미</summary>
+    <div class="ans-body">
+<pre class="code">s = hello
+maybe 길이 = null
+maybe 길이 = 0</pre>
+      <p>주석을 해제하면 <b>실행되지 않고 컴파일 단계에서</b> <code>null can not be a value of a non-null type String</code>이 발생합니다. Java라면 <code>s.length()</code>에서 NPE가 런타임에 터졌을 상황입니다. 학습 내내 <code>❌</code> 주석은 "의도된 실험용 에러"의 의미입니다.</p>
+    </div>
+  </details>
+</div>
+
+<div class="cmp"><b>Java → Kotlin 핵심 번역:</b> <code>System.out.println</code> → <code>println</code> · <code>new ArrayList&lt;&gt;()</code> → <code>arrayListOf()</code> · getter/setter → 프로퍼티 · <code>instanceof</code> → <code>is</code> + 스마트 캐스트 · <code>switch</code> → <code>when</code> · 수동 null 체크 → <code>?.과 ?: </code>. (전체 번역표는 부록 치트시트 참고)</div>
+</section>
+
+<!-- ========== 2장 ========== -->
+<section class="doc" id="p2-sec">
+<h2 id="p2">2장. 환경 설정과 도구</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li>IntelliJ IDEA / 안드로이드 스튜디오 / kotlinc / Gradle의 역할을 구분한다.</li>
+    <li>이 페이지의 실습 코드를 로컬에서 재현하는 방법(Gradle run)을 익힌다.</li>
+  </ul>
+</div>
+
+<h3>2-1. 설치</h3>
+<pre class="code"><span class="c"># 방법 1: IntelliJ IDEA (권장 — 가장 간단)</span>
+<span class="c">  jetbrains.com/idea/download → Community(무료) 설치</span>
+<span class="c">  New Project → Kotlin 선택 → JVM 빌드 시스템: Gradle</span>
+
+<span class="c"># 방법 2: 안드로이드 스튜디오 (안드로이드 개발 시)</span>
+<span class="c">  developer.android.com/studio</span>
+
+<span class="c"># 방법 3: 컴파일러 단독 설치 (CLI)</span>
+<span class="c">  GitHub JetBrains/kotlin releases → kotlin-compiler-2.x.x.zip</span>
+kotlinc hello.kt -include-runtime -d hello.jar
+java -jar hello.jar
+
+<span class="c"># 설치 확인</span>
+kotlinc -version    <span class="c"># 컴파일러 버전</span></pre>
+
+<h3>2-2. 도구 체계</h3>
+<table class="tbl">
+  <tr><th>도구</th><th>역할</th><th>Java 생태계 대응</th></tr>
+  <tr><td><code>IntelliJ IDEA</code></td><td>IDE (Kotlin 제작사 JetBrains제)</td><td>Eclipse</td></tr>
+  <tr><td><code>kotlinc</code></td><td>컴파일러 (단일 파일용)</td><td><code>javac</code></td></tr>
+  <tr><td><code>Gradle</code></td><td>빌드 + 의존성 관리 + 실행</td><td>Maven/Gradle과 동일 (Kotlin이 그 위에서 동작)</td></tr>
+  <tr><td><code>kotlinx.serialization</code></td><td>JSON 직렬화 라이브러리</td><td>Jackson</td></tr>
+  <tr><td><code>ktor</code></td><td>서버/클라이언트 프레임워크</td><td>Spring Boot</td></tr>
+</table>
+
+<h3>실습 2-1. 로컬 Gradle 워크플로</h3>
+<div class="lab" data-lab="cargo">
+  <div class="lab-head"><span class="badge">RUN</span><h4>표준 프로젝트 구조 맛보기</h4><span class="file">lab_2_1.kt</span></div>
+  <div class="lab-desc">로컬에서 <code>gradle init</code>이나 IntelliJ로 만들어지는 구조를 먼저 코드로 체험합니다. 실제 명령은 로컬 터미널에서 실행하세요:</div>
+  <pre class="code">gradle init --type kotlin-application   <span class="c"># 프로젝트 생성</span>
+./gradlew run        <span class="c"># 빌드 + 실행 (개발 중 자주 사용)</span>
+./gradlew build      <span class="c"># 전체 빌드 (테스트 포함)</span>
+./gradlew test       <span class="c"># 테스트만 실행</span></pre>
+  <div class="howto"><b>실습 방법:</b> 아래 코드는 "unit 테스트가 무엇인지" 맛보는 코드입니다. [Run]을 누르면 main만 실행되고, 테스트 함수는 로컬의 <code>./gradlew test</code>에서 실행됩니다.</div>
+  <textarea spellcheck="false">import kotlin.test.Test
+import kotlin.test.assertEquals
+
+fun main() {
+    println("gradlew run으로 실행되는 main")
+    println("gradlew test로는 @Test 함수들이 실행됨")
+}
+
+// 테스트 함수: gradlew test에서만 실행됨 (여기서는 main만 동작)
+class Calculator {
+    fun add(a: Int, b: Int) = a + b
+}
+
+class CalculatorTest {
+    val calc = Calculator()
+
+    @Test
+    fun `두수의 합`() {
+        assertEquals(5, calc.add(2, 3))
+    }
+
+    @Test
+    fun `음수도 처리`() {
+        assertEquals(0, calc.add(-1, 1))
+    }
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('cargo')">Run (실행)</button><button class="reset" onclick="resetLab('cargo')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-cargo">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<!-- ========== 3장 ========== -->
+<section class="doc" id="p3-sec">
+<h2 id="p3">3장. 기본 문법 — 문장과 표현식</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li><b>문장(statement)</b>과 <b>표현식(expression)</b>의 차이를 설명할 수 있다.</li>
+    <li>if·when·try가 모두 값을 반환하는 "표현식 중심" 설계를 이해한다.</li>
+    <li>블록의 마지막 식이 값이 되는 규칙을 Java와 비교한다.</li>
+  </ul>
+</div>
+
+<div class="explain">
+  <b>핵심 개념:</b> Java에서 블록은 "문장의 모음"이지만, Kotlin에서 <b>if, when, try는 표현식</b>입니다. 블록의 마지막 식이 그 블록의 값이 됩니다. 덕분에 <code>val label = if (조건) "A" else "B"</code>처럼 조건별 초기화를 한 줄에 쓸 수 있습니다. 이것은 6장(when)에서 가장 큰 차이로 이어집니다.
+</div>
+
+<pre class="code"><span class="k">fun</span> <span class="n">main</span>() {
+    <span class="c">// if 자체가 값이 된다</span>
+    <span class="k">val</span> x = 7
+    <span class="k">val</span> label = <span class="k">if</span> (x &gt; 5) <span class="s">"크다"</span> <span class="k">else</span> <span class="s">"작다"</span>
+
+    <span class="c">// 블록 형태 if — 마지막 식이 블록의 값</span>
+    <span class="k">val</span> area = <span class="k">let</span> {
+        <span class="k">val</span> w = 3
+        <span class="k">val</span> h = 4
+        w * h        <span class="c">// 마지막 식 = 블록의 값</span>
+    }
+
+    <span class="n">println</span>(<span class="s">"$label, 면적 = $area"</span>)
+}</pre>
+
+<div class="cmp-grid">
+  <div class="col"><h5>Java — if는 문장</h5>
+<pre class="code"><span class="k">String</span> desc;
+<span class="k">if</span> (number &gt; <span class="x">10</span>)
+    desc = <span class="s">"크다"</span>;
+<span class="k">else</span>
+    desc = <span class="s">"작다"</span>;
+<span class="c">// 또는 삼항 연산자</span>
+<span class="c">// desc = (n&gt;10) ? "크다" : "작다";</span></pre></div>
+  <div class="col"><h5>Kotlin — if가 값</h5>
+<pre class="code"><span class="k">val</span> desc = <span class="k">if</span> (number &gt; <span class="x">10</span>) {
+    <span class="s">"크다"</span>
+} <span class="k">else</span> {
+    <span class="s">"작다"</span>
+}   <span class="c">// 삼항 연산자 자체가 필요 없음</span></pre></div>
+</div>
+
+<h3>실습 3-1. 표현식 실험</h3>
+<div class="lab" data-lab="expr">
+  <div class="lab-head"><span class="badge">RUN</span><h4>if/블록이 값이 되는 것을 직접 확인</h4><span class="file">lab_3_1.kt</span></div>
+  <div class="lab-desc">블록의 마지막 식이 값이 되는 패턴은 실전에서 조건별 초기화에 자주 쓰입니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run]으로 정상 출력 확인. ② <code>someValue()</code>를 한 줄 함수 <code>fun someValue() = 42</code>로 바꿔도 같음을 확인. ③ <code>val area = let { ... }</code>를 <code>run { ... }</code>으로도 바꿔 보세요(20장 예고).</div>
+  <textarea spellcheck="false">fun someValue(): Int {
+    return 42               // return 키워드 방식 (Java와 동일)
+}
+
+fun someValueExpr() = 42    // 표현식 함수 — 등호 뒤의 식이 반환값 (5장에서 다룸)
+
+fun main() {
+    // if 표현식으로 조건별 초기화
+    val x = 7
+    val label = if (x > 5) "크다" else "작다"
+    println("x는 $label")
+
+    // 블록: 미리 계산하고 마지막 식으로 값 도출
+    val area = run {
+        val w = 3
+        val h = 4
+        w * h
+    }
+    println("면적 = $area")
+
+    println("someValue() = ${someValue()}")
+    println("someValueExpr() = ${someValueExpr()}")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('expr')">Run (실행)</button><button class="reset" onclick="resetLab('expr')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-expr">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<!-- ========== 4장 ========== -->
+<section class="doc" id="p4-sec">
+<h2 id="p4">4장. 변수와 자료형</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li><code>val</code>(불변)과 <code>var</code>(가변)의 철학 — "불변 우선" — 이해한다.</li>
+    <li><b>타입 추론</b>으로 코드를 줄이고, 필요할 때만 타입을 명시한다.</li>
+    <li>Java 기본형/참조형이 Kotlin에서 통합된 타입 체계를 안다.</li>
+  </ul>
+</div>
+
+<h3>4-1. val이 기본</h3>
+<pre class="code"><span class="k">val</span> x = <span class="x">5</span>
+<span class="x">// x = 6        // ❌ 컴파일 에러! (val cannot be reassigned)</span>
+<span class="k">var</span> y = <span class="x">5</span>
+y = <span class="x">6</span>            <span class="c">// ✅ OK</span></pre>
+<div class="cmp"><b>Java와의 차이:</b> Java는 <code>final int x = 5;</code>처럼 final을 붙여야 불변이지만, Kotlin은 <b>기본(val)이 불변</b>이고 <code>var</code>를 붙여야 가변입니다. "의도하지 않은 변경"을 컴파일러가 잡아주는 안전 장치입니다. IDE도 <code>var</code>로 선언해도 실제 재할당이 없으면 val로 바꾸라고 제안합니다.</div>
+
+<h3>4-2. 타입 대응표</h3>
+<table class="tbl">
+  <tr><th>Java 타입</th><th>Kotlin 타입</th><th>크기</th><th>설명</th></tr>
+  <tr><td><code>int</code></td><td><code>Int</code></td><td>4 bytes</td><td>기본 정수형</td></tr>
+  <tr><td><code>long</code></td><td><code>Long</code></td><td>8 bytes</td><td>64비트 정수</td></tr>
+  <tr><td><code>short</code> / <code>byte</code></td><td><code>Short</code> / <code>Byte</code></td><td>2 / 1 bytes</td><td>정수형</td></tr>
+  <tr><td><code>float</code></td><td><code>Float</code></td><td>4 bytes</td><td>단정밀도</td></tr>
+  <tr><td><code>double</code></td><td><code>Double</code></td><td>8 bytes</td><td>배정밀도 (기본 실수)</td></tr>
+  <tr><td><code>char</code></td><td><code>Char</code></td><td>2 bytes</td><td>UTF-16 코드 유닛</td></tr>
+  <tr><td><code>boolean</code></td><td><code>Boolean</code></td><td>—</td><td>true / false</td></tr>
+  <tr><td><code>String</code></td><td><code>String</code></td><td>—</td><td>불변 문자열</td></tr>
+  <tr><td><code>Object</code></td><td><code>Any</code></td><td>—</td><td>모든 타입의 루트</td></tr>
+  <tr><td><code>void</code></td><td><code>Unit</code></td><td>—</td><td>값 없음 (생략 가능)</td></tr>
+</table>
+<div class="explain"><b>기본형의 통합:</b> Kotlin은 <code>int</code>/<code>Integer</code> 구분이 없습니다. 컴파일러가 상황에 맞게 JVM 기본형/래퍼를 선택하므로 개발자는 하나의 <code>Int</code>만 기억하면 됩니다. 모든 것이 객체라 <code>3.plus(4)</code>처럼 메서드 호출이 가능합니다.</div>
+
+<h3>4-3. 타입 추론과 리터럴</h3>
+<pre class="code"><span class="k">val</span> n = <span class="x">42</span>              <span class="c">// Int로 추론</span>
+<span class="k">val</span> big = <span class="x">5L</span>            <span class="c">// Long (L 접미사)</span>
+<span class="k">val</span> f = <span class="x">3.14f</span>           <span class="c">// Float (f 접미사)</span>
+<span class="k">val</span> d = <span class="x">3.14</span>            <span class="c">// Double (기본 실수)</span>
+<span class="k">val</span> hex = <span class="x">0xFF</span>          <span class="c">// 16진수 = 255</span>
+<span class="k">val</span> bin = <span class="x">0b1010</span>        <span class="c">// 2진수 = 10</span>
+<span class="k">val</span> readable = <span class="x">1_000_000</span>  <span class="c">// 가독성용 언더스코어</span>
+<span class="k">val</span> s = <span class="s">"텍스트"</span>          <span class="c">// String으로 추론</span></pre>
+<div class="explain"><b>자동 형변환은 없음:</b> Java는 <code>long x = intVal;</code>이 자동이지만 Kotlin은 <b>암시적 변환이 없어</b> <code>toLong()</code> 등 변환 함수를 명시해야 합니다. 손실 변환(<code>Int</code>→<code>Byte</code>)도 명시적(<code>toByte()</code>)입니다. 반대로 문자열→숫자는 <code>"123".toInt()</code>로 간단합니다.</div>
+
+<h3>실습 4-1. val/var/추론/변환</h3>
+<div class="lab" data-lab="vars">
+  <div class="lab-head"><span class="badge">RUN</span><h4>변수의 모든 것</h4><span class="file">lab_4_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run]으로 출력 확인. ② <code>❌</code> 주석을 해제해 <code>val cannot be reassigned</code> 에러를 확인. ③ <code>"abc".toIntOrNull()</code>이 null을 반환하는지 확인하고, <code>"abc".toInt()</code> 주석을 풀어 예외를 관찰하세요.</div>
+  <textarea spellcheck="false">fun main() {
+    // val과 var
+    val x = 5
+    // x = 6                 // ❌ val cannot be reassigned
+    var y = 5
+    println("y 초기값 = $y")   // 값을 읽은 후
+    y = 6                        // 재할당 ✅
+
+    // 타입 명시 vs 추론
+    val z: Int = 100
+    val inferred = 100           // Int로 추론
+    val f: Double = 3.14
+    val c: Char = 'A'
+    val korean: Char = '한'      // Char 하나로 저장
+
+    // 리터럴 표기
+    val hex = 0xff               // 255
+    val big = 1_000_000L         // Long + 가독성용 언더스코어
+    println("hex = $hex, big = $big")
+
+    // 문자열 → 숫자 변환 (실패 시 예외 or null)
+    println("\"123\".toInt() = ${"123".toInt()}")
+    println("\"abc\".toIntOrNull() = ${"abc".toIntOrNull()}")   // null — 안전
+    // println("abc".toInt())   // ❌ 런타임 NumberFormatException
+
+    // 숫자 변환은 명시적
+    val d: Double = 3.99
+    println("d.toInt() = ${d.toInt()} (소수점 버림)")
+    val i = 7
+    println("i.toDouble() = ${i.toDouble()}")
+
+    println("y = $y, z = $z, inferred = $inferred, f = $f, c = $c, korean = $korean")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('vars')">Run (실행)</button><button class="reset" onclick="resetLab('vars')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-vars">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<!-- ========== 5장 ========== -->
+<section class="doc" id="p5-sec">
+<h2 id="p5">5장. 함수</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li>표현식 함수(<code>fun f() = 식</code>)로 간결하게 정의한다.</li>
+    <li><b>기본 인자</b>와 <b>이름 붙은 인자</b>로 오버로드를 대체한다.</li>
+    <li>Unit/Nothing 반환 타입의 의미를 이해한다.</li>
+  </ul>
+</div>
+
+<h3>5-1. 기본 함수와 표현식 함수</h3>
+<pre class="code"><span class="k">fun</span> <span class="n">add</span>(a: <span class="t">Int</span>, b: <span class="t">Int</span>): <span class="t">Int</span> {
+    <span class="k">return</span> a + b
+}
+
+<span class="c">// 동일 — 표현식 함수 (등호 뒤의 식이 반환값)</span>
+<span class="k">fun</span> <span class="n">add</span>(a: <span class="t">Int</span>, b: <span class="t">Int</span>) = a + b          <span class="c">// 반환 타입 추론</span>
+
+<span class="c">// 기본 인자 — Java의 오버로드 여러 개를 하나로</span>
+<span class="k">fun</span> <span class="n">greet</span>(name: <span class="t">String</span>, greeting: <span class="t">String</span> = <span class="s">"안녕"</span>) = <span class="s">"$greeting, $name!"</span></pre>
+<div class="explain"><b>설명:</b> Java는 기본 인자가 없어 <code>greet(String)</code>, <code>greet(String, String)</code> 오버로드를 여러 개 만들어야 했지만, Kotlin은 <b>기본 인자 하나로 해결</b>합니다. 호출 시 <span class="n">greet</span>(name = <span class="s">"민수"</span>, greeting = <span class="s">"하이"</span>)</code>처럼 <b>이름 붙은 인자</b>로 순서도 자유롭게 지정할 수 있습니다.</div>
+
+<h3>실습 5-1. 기본 인자와 이름 붙은 인자</h3>
+<div class="lab" data-lab="fn">
+  <div class="lab-head"><span class="badge">RUN</span><h4>함수의 기본기</h4><span class="file">lab_5_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run]으로 출력 확인. ② <code>greet</code> 호출에 인자 조합을 바꿔가며 이름 붙은 인자의 편의성을 확인. ③ <code>divmod</code>에서 Pair 반환 대신 <code>data class</code>로 바꾸면 어떻게 되는지 10장에서 다룹니다.</div>
+  <textarea spellcheck="false">// 표현식 함수 — 등호 뒤의 식이 반환값
+fun add(a: Int, b: Int) = a + b
+
+// Pair로 두 값 반환 — Java의 출력 포인터 매개변수 대체
+fun divmod(a: Int, b: Int): Pair&lt;Int, Int&gt; = a / b to a % b
+
+// 기본 인자
+fun greet(name: String, greeting: String = "안녕") = "$greeting, $name!"
+
+// Unit 반환 — Java의 void에 해당 (생략 가능)
+fun log(msg: String): Unit {
+    println("[LOG] $msg")
+}
+
+fun main() {
+    val result = add(3, 5)
+    println("3 + 5 = $result")
+
+    // 구조 분해로 Pair 풀기
+    val (q, r) = divmod(17, 5)
+    println("17 / 5 = $q ... $r")
+
+    // 기본 인자 활용
+    println(greet("민수"))                          // 기본값 사용
+    println(greet("민수", "하이"))                   // 위치 인자
+    println(greet(name = "민수", greeting = "하이"))  // 이름 붙은 인자
+    println(greet(greeting = "하이", name = "민수"))  // 순서 변경 가능!
+
+    log("시작")
+    log("종료")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('fn')">Run (실행)</button><button class="reset" onclick="resetLab('fn')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-fn">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<h2 class="part-title" id="part-2">PART 2 · 핵심 ⭐</h2>
+
+<!-- ========== 6장 ========== -->
+<section class="doc" id="p6-sec">
+<h2 id="p6">6장. 제어문과 when</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li>Kotlin의 <code>if</code>는 <b>표현식</b>이라 값을 반환함을 이해한다 (삼항 연산자가 없는 이유).</li>
+    <li><code>when</code>이 switch·타입 검사·범위 검사를 통합함을 익힌다.</li>
+    <li>범위 연산자 <code>..</code>, <code>until</code>, <code>downTo</code>, <code>step</code>으로 반복을 표현한다.</li>
+    <li>라벨로 중첩 반복을 한 번에 탈출하는 방법을 안다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>핵심:</b> Java의 <code>switch</code>는 문장이고 제약이 많지만(정수/문자열만, fall-through), Kotlin의 <code>when</code>은 ① <b>표현식</b>이라 값이 되고, ② 숫자·범위·타입·임의 조건까지 검사하며, ③ <b>else 누락을 컴파일러가 경고/에러</b>로 알려줍니다(sealed 클래스일 때는 에러 — 10장). Java 14+의 switch 식이 이 방향으로 발전했습니다.</div>
+
+<h3>6-1. 조건문 비교</h3>
+<div class="cmp-grid">
+  <div class="col"><h5>Java — switch는 문장</h5>
+<pre class="code"><span class="k">switch</span> (day) {
+    <span class="k">case</span> <span class="x">6</span>:
+    <span class="k">case</span> <span class="x">7</span>:
+        msg = <span class="s">"주말"</span>;
+        <span class="k">break</span>;      <span class="c">// break 깜빡하면 fall-through</span>
+    <span class="k">default</span>:
+        msg = <span class="s">"평일"</span>;
+}</pre></div>
+  <div class="col"><h5>Kotlin — when은 표현식</h5>
+<pre class="code"><span class="k">val</span> msg = <span class="k">when</span> (day) {
+    <span class="x">6</span>, <span class="x">7</span> -&gt; <span class="s">"주말"</span>      <span class="c">// 여러 값은 콤마</span>
+    <span class="k">in</span> <span class="x">1..5</span> -&gt; <span class="s">"평일"</span>   <span class="c">// 범위 검사</span>
+    <span class="k">else</span> -&gt; <span class="s">"잘못된 값"</span>
+}   <span class="c">// break 필요 없음, 값이 됨</span></pre></div>
+</div>
+
+<h3>6-2. 반복문과 범위</h3>
+<table class="tbl">
+  <tr><th>문법</th><th>용도</th><th>Java 대응</th></tr>
+  <tr><td><code>for (x in 1..5)</code></td><td>포함 범위 1~5</td><td><code>for(i=1;i&lt;=5;i++)</code></td></tr>
+  <tr><td><code>for (x in 0 until 5)</code></td><td>배타 범위 0~4</td><td><code>for(i=0;i&lt;5;i++)</code></td></tr>
+  <tr><td><code>for (x in 10 downTo 1 step 2)</code></td><td>역순 + 건너뛰기</td><td>수동 역루프</td></tr>
+  <tr><td><code>while (cond) { }</code></td><td>조건 반복</td><td>동일</td></tr>
+  <tr><td><code>for ((i, v) in list.withIndex())</code></td><td>인덱스+값 순회</td><td>수동 인덱스</td></tr>
+</table>
+
+<h3>실습 6-1. if 표현식과 조건별 값</h3>
+<div class="lab" data-lab="ifexpr">
+  <div class="lab-head"><span class="badge">RUN</span><h4>if 표현식으로 값 만들기</h4><span class="file">lab_6_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run]으로 출력 확인. ② <code>number</code> 값을 바꿔 분기 변화를 관찰하세요. ③ 조건은 반드시 <code>Boolean</code> — <code>if (n)</code>처럼 숫자를 조건에 쓰면 컴파일 에러임을 확인해 보세요.</div>
+  <textarea spellcheck="false">fun main() {
+    val number = 7
+
+    // if 표현식 — 결과를 val에 바인딩
+    val description = if (number > 10) {
+        "크다"
+    } else if (number > 5) {
+        "보통"
+    } else {
+        "작다"
+    }
+    println("$number 는 $description")
+
+    // 삼항 연산자가 필요 없다
+    val max = if (3 > 5) 3 else 5
+    println("max = $max")
+
+    // 조건은 반드시 Boolean
+    val n = 3
+    if (n != 0) {                 // ✅ 명시적 비교
+        println("$n 은 0이 아님")
+    }
+    // if (n) { }                 // ❌ 컴파일 에러: 조건은 Boolean이어야 함
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('ifexpr')">Run (실행)</button><button class="reset" onclick="resetLab('ifexpr')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-ifexpr">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 6-2. 범위 반복과 루프 라벨</h3>
+<div class="lab" data-lab="loops">
+  <div class="lab-head"><span class="badge">RUN</span><h4>for / while / 범위 / 라벨</h4><span class="file">lab_6_2.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run]으로 출력 확인. ② 중첩 반복에서 <code>break@outer</code>를 <code>break</code>로 바꾸면 동작이 어떻게 달라지는지 실험. ③ <code>downTo 1 step 2</code>를 바꿔가며 범위 변화를 확인하세요.</div>
+  <textarea spellcheck="false">fun main() {
+    // while
+    var n = 3
+    while (n > 0) {
+        println("$n!")
+        n--
+    }
+    println("발사!")
+
+    // for + 범위: 0..5는 0~5 포함, 0 until 5는 0~4
+    for (i in 0..4) print("$i ")
+    println()
+
+    // 역순 + 스텝
+    for (i in 5 downTo 1 step 2) print("$i ")
+    println()
+
+    // 컬렉션 순회 + withIndex
+    val colors = listOf("빨강", "파랑", "노랑")
+    for ((idx, color) in colors.withIndex()) {
+        println("${idx + 1}번째 색상: $color")
+    }
+
+    // 루프 라벨 — 중첩 루프를 한 번에 탈출 (goto 없이)
+    outer@ for (i in 1..3) {
+        for (j in 1..3) {
+            if (i * j > 4) {
+                break@outer      // 안쪽만이 아니라 바깥 루프까지 탈출
+            }
+            print("($i,$j) ")
+        }
+    }
+    println()
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('loops')">Run (실행)</button><button class="reset" onclick="resetLab('loops')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-loops">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 6-3. when — switch의 진화형</h3>
+<div class="explain"><b>설명:</b> Java의 <code>switch</code>는 fall-through 버그의 온상이었지만, Kotlin의 <code>when</code>은 ① 각 분기가 값(표현식)이고, ② 범위·타입·조건식까지 검사하며, ③ <b>인자 없는 when</b>으로 if-else 사슬을 대체할 수 있습니다. sealed 클래스와 함께 쓰면 <b>모든 경우를 다 다루지 않으면 컴파일 에러</b>가 됩니다(10장).</div>
+<div class="lab" data-lab="switch">
+  <div class="lab-head"><span class="badge">RUN</span><h4>when으로 달의 일수 계산 (switch 대체)</h4><span class="file">lab_6_3.kt</span></div>
+  <div class="lab-desc">기존 Java 실습의 "달의 일수 계산"을 Kotlin when으로 재작성한 예제입니다. Java의 <code>case 1: case 3: ...</code> fall-through 그룹핑이 <code>1, 3, 5, ...</code> 한 줄로 깔끔해집니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 후 출력 확인. ② <code>in 1..12</code> 분기를 삭제하면 13월에 <code>"올바른 월이 아님"</code>이 나오는지 확인. ③ 인자 없는 when으로 점수 등급 로직을 다시 써 보세요.</div>
+  <textarea spellcheck="false">fun daysInMonth(month: Int): String = when (month) {
+    1, 3, 5, 7, 8, 10, 12 -&gt; "31일"
+    4, 6, 9, 11            -&gt; "30일"
+    2                      -&gt; "28일 (윤년 29일)"
+    in 1..12               -&gt; "불가능 (논리 오류)"
+    else                   -&gt; "올바른 월이 아님"
+}
+
+fun main() {
+    for (m in listOf(1, 2, 4, 12, 13)) {
+        println("${m}월: ${daysInMonth(m)}")
+    }
+
+    // when도 표현식 — 값으로 사용
+    val score = 85
+    val grade = when (score) {
+        in 90..100 -&gt; "A"
+        in 80..89  -&gt; "B"
+        in 70..79  -&gt; "C"
+        in 60..69  -&gt; "D"
+        else       -&gt; "F"
+    }
+    println("${score}점: $grade 학점")
+
+    // 인자 없는 when — if-else 사슬 대체
+    val temp = 31
+    val weather = when {
+        temp >= 30 -&gt; "폭염"
+        temp >= 20 -&gt; "따뜻함"
+        temp >= 10 -&gt; "쌀쌀함"
+        else -&gt; "한파"
+    }
+    println("${temp}°C: $weather")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('switch')">Run (실행)</button><button class="reset" onclick="resetLab('switch')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-switch">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<!-- ========== 7장 ========== -->
+<section class="doc" id="p7-sec">
+<h2 id="p7">7장. 클래스와 객체 <span class="tag-core">핵심</span></h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li>주 생성자와 초기화 블록, 본문 프로퍼티의 역할을 구분한다.</li>
+    <li>가시성 한정자(public 기본, private 등)로 캡슐화한다.</li>
+    <li>Java의 수많은 보일러플레이트가 어떻게 사라지는지 직접 비교한다.</li>
+  </ul>
+</div>
+
+<div class="warn"><b>이 장이 가장 중요합니다.</b> 클래스·프로퍼티·생성자는 Kotlin 문법의 심장이며, 이후 모든 장(상속, 데이터 클래스, 위임, 코루틴)이 이 개념의 확장입니다. 시간을 들여 천천히 실습하세요.</div>
+
+<h3>7-1. Java 대비 클래스 선언</h3>
+<div class="cmp-grid">
+  <div class="col"><h5>Java — 15줄</h5>
+<pre class="code"><span class="k">public class</span> <span class="t">User</span> {
+    <span class="k">private final</span> <span class="t">String</span> name;
+    <span class="k">private int</span> age;
+
+    <span class="k">public</span> <span class="n">User</span>(<span class="t">String</span> name, <span class="k">int</span> age) {
+        <span class="k">this</span>.name = name;
+        <span class="k">this</span>.age = age;
+    }
+    <span class="k">public</span> <span class="t">String</span> <span class="n">getName</span>() { <span class="k">return</span> name; }
+    <span class="k">public int</span> <span class="n">getAge</span>() { <span class="k">return</span> age; }
+    <span class="k">public void</span> <span class="n">setAge</span>(<span class="k">int</span> a) {
+        <span class="k">if</span> (a &lt; 0) <span class="k">throw new</span>
+            <span class="t">IllegalArgumentException</span>();
+        age = a;
+    }
+}</pre></div>
+  <div class="col"><h5>Kotlin — 4줄</h5>
+<pre class="code"><span class="k">class</span> <span class="t">User</span>(<span class="k">val</span> name: <span class="t">String</span>, <span class="k">var</span> age: <span class="t">Int</span>) {
+    <span class="k">set</span>(value) {
+        <span class="k">require</span>(value &gt;= 0)
+        field = value
+    }
+}</pre></div>
+</div>
+<div class="explain"><b>규칙:</b> ① <b>주 생성자</b>는 클래스 이름 괄호 안에 선언 — <code>val</code>/<code>var</code>를 붙이면 그 자리에서 프로퍼티가 됩니다. ② 검증·로직이 필요하면 <code>init</code> 블록과 커스텀 <code>set</code>을 씁니다. ③ 가시성은 <b>기본 public</b>이고, 감추려면 <code>private</code>를 명시합니다(Java는 기본 package-private).</div>
+
+<h3>실습 7-1. 클래스 기초와 캡슐화</h3>
+<div class="lab" data-lab="cls1">
+  <div class="lab-head"><span class="badge core">CORE</span><h4>주 생성자, 프로퍼티, 가시성</h4><span class="file">lab_7_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run]으로 출력 확인 — setter 검증이 동작하는 모습 관찰. ② <code>balance</code>에 음수를 넣어 예외가 나는지 확인해 보세요(주석 해제). ③ <code>private</code> 멤버에 바깥에서 접근하면 컴파일 에러가 남을 확인하세요.</div>
+  <textarea spellcheck="false">class Account(
+    val owner: String,          // 읽기 전용 프로퍼티 (getter 자동)
+    private var balance: Long,  // 비공개 + 가변
+) {
+    init {
+        // 주 생성자가 실행된 직후에 실행되는 초기화 블록
+        require(balance >= 0) { "초기 잔액은 0 이상이어야 함" }
+        println("[$owner] 계좌 개설 (잔액 $balance)")
+    }
+
+    fun deposit(amount: Long) {
+        require(amount > 0) { "입금액은 양수" }
+        balance += amount
+    }
+
+    fun withdraw(amount: Long): Boolean {
+        if (amount > balance) return false
+        balance -= amount
+        return true
+    }
+
+    // 커스텀 게터 — 파생 값
+    val isRich: Boolean
+        get() = balance >= 1_000_000
+
+    fun summary() = "$owner: ${balance}원"
+}
+
+fun main() {
+    val acc = Account("김철수", 500_000L)
+    acc.deposit(300_000L)
+    println(acc.summary())
+    println("부자? ${acc.isRich}")
+
+    println("출금 성공? ${acc.withdraw(1_000_000L)}")  // 잔액 초과 → false
+    acc.deposit(700_000L)
+    println("출금 성공? ${acc.withdraw(1_000_000L)}")
+    println(acc.summary())
+
+    // println(acc.balance)   // ❌ balance is private — 컴파일 에러
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('cls1')">Run (실행)</button><button class="reset" onclick="resetLab('cls1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-cls1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 7-2. 보조 생성자와 다양한 초기화</h3>
+<div class="lab" data-lab="cls2">
+  <div class="lab-head"><span class="badge core">CORE</span><h4>보조 생성자와 기본 인자 조합</h4><span class="file">lab_7_2.kt</span></div>
+  <div class="lab-desc">Kotlin은 <b>기본 인자 덕분에 보조 생성자가 거의 필요 없습니다.</b> Java의 여러 오버로드 생성자가 하나의 주 생성자로 대체되는 흐름을 관찰하세요.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — 세 가지 방법으로 만든 객체 비교. ② <code>Rectangle</code>에 정사각용 보조 생성자를 추가해 보세요. ③ init 블록에 <code>println</code>을 추가해 생성 순서(주 생성자 → init → 보조 생성자 본문)를 확인하세요.</div>
+  <textarea spellcheck="false">class Rectangle(val width: Int, val height: Int) {
+    init {
+        require(width > 0 && height > 0) { "크기는 양수" }
+    }
+
+    // 보조 생성자 — this()로 주 생성자 위임 (거의 불필요하지만 존재는 안다)
+    constructor(size: Int) : this(size, size)
+
+    val area get() = width * height
+
+    override fun toString() = "Rectangle(${width}x${height})"
+}
+
+fun main() {
+    val a = Rectangle(3, 4)
+    val b = Rectangle(5)              // 보조 생성자 — 정사각형
+    val c = Rectangle(width = 6, height = 2)   // 이름 붙은 인자
+
+    for (r in listOf(a, b, c)) {
+        println("$r → 면적 ${r.area}")
+    }
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('cls2')">Run (실행)</button><button class="reset" onclick="resetLab('cls2')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-cls2">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<!-- ========== 8장 ========== -->
+<section class="doc" id="p8-sec">
+<h2 id="p8">8장. 상속과 인터페이스 <span class="tag-core">핵심</span></h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li><code>open</code>/<code>override</code> 키워드의 의미 — "기본 final" 철학 — 이해한다.</li>
+    <li>인터페이스의 기본 구현과 추상 클래스의 차이를 구분한다.</li>
+    <li>다형성과 스마트 캐스트(<code>is</code>)를 활용한다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>차이:</b> Java는 기본이 상속 가능(override 가능)해서 의도치 않은 상속으로 버그가 나기 쉽습니다. Kotlin은 <b>기본이 final</b>이고, 상속/재정의를 허용하려면 클래스와 멤버에 명시적으로 <code>open</code>을 붙여야 합니다. "설계된 확장만 열어준다"는 안전 장치입니다. <code>abstract</code> 멤버는 open이 자동 적용됩니다.</div>
+
+<h3>8-1. 상속 문법</h3>
+<pre class="code"><span class="k">interface</span> <span class="t">Clickable</span> {
+    <span class="k">fun</span> <span class="n">click</span>()                        <span class="c">// 추상 — 구현 강제</span>
+    <span class="k">fun</span> <span class="n">show</span>() = <span class="n">println</span>(<span class="s">"클릭됨"</span>)   <span class="c">// 기본 구현 (Java 8 default와 유사)</span>
+}
+
+<span class="k">open class</span> <span class="t">Base</span>(<span class="k">val</span> name: <span class="t">String</span>) {   <span class="c">// open — 상속 허용</span>
+    <span class="k">open fun</span> <span class="n">describe</span>() = <span class="s">"Base($name)"</span>
+}
+
+<span class="k">class</span> <span class="t">Child</span>(name: <span class="t">String</span>) : <span class="t">Base</span>(name), <span class="t">Clickable</span> {
+    <span class="k">override fun</span> <span class="n">describe</span>() = <span class="s">"Child: "</span> + <span class="k">super</span>.describe()
+    <span class="k">override fun</span> <span class="n">click</span>() = <span class="n">println</span>(<span class="s">"$name 클릭!"</span>)
+}</pre>
+<div class="warn"><b>왜 기본 final?</b> 상속은 강력하지만 취약합니다 — 부모가 내부 구현을 바꾸면 자식이 깨집니다(취약 기반 클래스 문제). Kotlin은 <b>명시적으로 open한 것만</b> 상속되도록 해 무분별한 상속을 막습니다. Effective Java의 "상속을 위해 설계하고 문서화하라, 아니면 금지하라"를 언어가 강제한 것입니다.</div>
+
+<h3>실습 8-1. 인터페이스와 다형성</h3>
+<div class="lab" data-lab="iface1">
+  <div class="lab-head"><span class="badge core">CORE</span><h4>인터페이스로 공통 동작 만들기</h4><span class="file">lab_8_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — 다른 타입 객체들이 같은 인터페이스로 동작하는 다형성 관찰. ② <code>interface Shape</code>의 <code>area()</code>를 기본 구현으로 바꾸면 어떤 일이 생기는지 생각해 보세요. ③ <code>Circle</code>에 새 메서드를 추가해도 <code>describeAll</code>은 수정 불필요함을 확인하세요(개방-폐쇄 원칙).</div>
+  <textarea spellcheck="false">interface Shape {
+    val name: String
+    fun area(): Double                    // 추상 — 구현 강제
+
+    fun describe() =                      // 기본 구현 — 선택 오버라이드
+        "$name 면적 = ${"%.2f".format(area())}"
+}
+
+class Circle(val r: Double) : Shape {
+    override val name = "원"
+    override fun area() = 3.14159 * r * r
+}
+
+class Square(val side: Double) : Shape {
+    override val name = "정사각형"
+    override fun area() = side * side
+    override fun describe() = "[사각형] " + super.describe()   // super로 기본 구현 재사용
+}
+
+fun describeAll(shapes: List&lt;Shape&gt;) {
+    for (s in shapes) println(s.describe())   // 런타임에 실제 타입의 구현 호출
+}
+
+fun main() {
+    val shapes: List&lt;Shape&gt; = listOf(Circle(1.0), Square(2.0))
+    describeAll(shapes)
+
+    // is로 타입 검사 — 검사 후 스마트 캐스트로 자동 형변환
+    for (s in shapes) {
+        if (s is Circle) println("반지름 ${s.r} (자동 캐스트)")
+        if (s !is Square) println("  → 사각형 아님")
+    }
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('iface1')">Run (실행)</button><button class="reset" onclick="resetLab('iface1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-iface1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 8-2. 추상 클래스와 open 상속</h3>
+<div class="lab" data-lab="abs1">
+  <div class="lab-head"><span class="badge core">CORE</span><h4>추상 클래스와 override</h4><span class="file">lab_8_2.kt</span></div>
+  <div class="lab-desc"><b>인터페이스</b>는 "할 수 있는 것"의 계약(여러 개 구현 가능), <b>추상 클래스</b>는 공통 상태와 생성 로직을 공유하는 뼈대(하나만 상속)입니다. 템플릿 메서드 패턴으로 뼈대는 부모가, 세부는 자식이 정의합니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — 부모 run()이 자식의 doStep()을 호출하는 흐름 관찰. ② <code>open class</code>의 <code>open</code>을 지우면 상속이 컴파일 에러가 됨을 확인. ③ <code>Engine</code>의 <code>start()</code>에 <code>open</code>을 빼고 <code>override</code>가 어떻게 깨지는지 확인하세요.</div>
+  <textarea spellcheck="false">abstract class Engine(val name: String) {
+    private var started = false
+
+    fun start() {                 // final — 템플릿 메서드 (자식이 절차 변경 불가)
+        println("[$name] 점화 시작")
+        doWarmUp()
+        started = true
+        println("[$name] 준비 완료")
+    }
+
+    protected open fun doWarmUp() {          // 세부 절차는 자식이 재정의
+        println("  워밍업 3초")
+    }
+
+    val isRunning get() = started
+}
+
+class GasEngine : Engine("가솔린") {
+    override fun doWarmUp() = println("  RPM 1000까지 상승")
+}
+
+class ElectricEngine : Engine("전기") {
+    override fun doWarmUp() = println("  배터리 체크 — 소음 없음")
+}
+
+fun main() {
+    val engines: List&lt;Engine&gt; = listOf(GasEngine(), ElectricEngine())
+    for (e in engines) {
+        e.start()
+        println("${e.name} 동작 중? ${e.isRunning}\n")
+    }
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('abs1')">Run (실행)</button><button class="reset" onclick="resetLab('abs1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-abs1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>8-3. 인터페이스 vs 추상 클래스</h3>
+<table class="tbl">
+  <tr><th></th><th>인터페이스</th><th>추상 클래스</th></tr>
+  <tr><td>구현 개수</td><td>여러 개 가능</td><td>하나만</td></tr>
+  <tr><td>상태(필드)</td><td>불가 (backing field 없음)</td><td>가능</td></tr>
+  <tr><td>생성자</td><td>없음</td><td>있음</td></tr>
+  <tr><td>용도</td><td>능력/계약 (can-do)</td><td>공통 뼈대 (is-a)</td></tr>
+  <tr><td>예</td><td><code>Comparable</code>, <code>Clickable</code></td><td><code>Engine</code>, <code>BaseActivity</code></td></tr>
+</table>
+</section>
+
+<!-- ========== 9장 ========== -->
+<section class="doc" id="p9-sec">
+<h2 id="p9">9장. 프로퍼티</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li>커스텀 게터/세터와 <code>field</code> 식별자(백킹 필드)의 역할을 이해한다.</li>
+    <li>파생 프로퍼티로 계산값을 캡슐화한다.</li>
+    <li>위임 프로퍼티(<code>by lazy</code>)로 초기화를 제어한다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>프로퍼티란?</b> Kotlin에는 "필드 + 게터/세터" 구분이 없고 <b>프로퍼티</b> 하나만 있습니다. <code>user.age = 20</code>처럼 필드 문법이지만 실제로는 <code>setAge(20)</code> 메서드가 실행됩니다. 검증 로직을 나중에 추가해도 <b>호출부 코드가 안 바뀝니다</b> — Java에서 getter/setter를 미리 만들어야 하는 이유를 언어가 해결한 것입니다.</div>
+
+<pre class="code"><span class="k">class</span> <span class="t">Temperature</span>(<span class="k">var</span> celsius: <span class="t">Double</span>) {
+    <span class="c">// 파생 프로퍼티 — get()만 있는 계산 프로퍼티</span>
+    <span class="k">val</span> fahrenheit: <span class="t">Double</span>
+        <span class="k">get</span>() = celsius * <span class="x">9</span> / <span class="x">5</span> + <span class="x">32</span>
+
+    <span class="c">// 커스텀 세터 + 백킹 필드(field)</span>
+    <span class="k">var</span> note: <span class="t">String</span> = <span class="s">""</span>
+        <span class="k">set</span>(value) {
+            field = value.trim()      <span class="c">// field = 실제 저장소</span>
+        }
+}</pre>
+
+<h3>실습 9-1. 커스텀 프로퍼티와 lazy</h3>
+<div class="lab" data-lab="props1">
+  <div class="lab-head"><span class="badge">RUN</span><h4>게터/세터·파생 프로퍼티·lazy</h4><span class="file">lab_9_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — 세터 검증과 파생 프로퍼티 관찰. ② <code>lazy</code>는 <b>처음 접근할 때 한 번만</b> 계산됨을 출력 순서로 확인(생성 직후엔 계산 안 됨). ③ <code>celsius</code> 세터에 음수 절대온도 검증을 추가해 보세요.</div>
+  <textarea spellcheck="false">class Temperature(var celsius: Double) {
+    // 파생 프로퍼티 — 접근할 때마다 계산
+    val fahrenheit: Double
+        get() = celsius * 9 / 5 + 32
+
+    val isFreezing: Boolean
+        get() = celsius <= 0.0
+
+    var memo: String = ""
+        set(value) {
+            require(value.length <= 10) { "메모는 10자 이하" }
+            field = value.trim()
+            println("  (메모 저장됨: '$field')")
+        }
+}
+
+class HeavyReport(seed: Int) {
+    val summary: String by lazy {          // 첫 접근 시 1회만 계산
+        println("  (무거운 계산 수행중...)")
+        "리포트 요약: 총 ${seed * seed}건"
+    }
+}
+
+fun main() {
+    val t = Temperature(25.0)
+    println("${t.celsius}°C = ${t.fahrenheit}°F, 영하? ${t.isFreezing}")
+
+    t.celsius = -5.0
+    println("${t.celsius}°C = ${t.fahrenheit}°F, 영하? ${t.isFreezing}")
+
+    t.memo = "  겨울철 주의 "          // trim + 검증
+    // t.memo = "12345678901"          // ❌ 세터의 require로 예외 발생
+
+    println("리포트 생성...")
+    val report = HeavyReport(12)
+    println("아직 계산 안 됨 — 요약 접근 전")
+    println(report.summary)      // 여기서 계산
+    println(report.summary)      // 재계산 없음
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('props1')">Run (실행)</button><button class="reset" onclick="resetLab('props1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-props1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<!-- ========== 10장 ========== -->
+<section class="doc" id="p10-sec">
+<h2 id="p10">10장. 데이터 클래스·SEALED·OBJECT <span class="tag-core">핵심</span></h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li><code>data class</code>가 자동 생성하는 것(equals/hashCode/toString/copy)을 이해한다.</li>
+    <li><code>sealed class</code> + <code>when</code>의 완전성 검사를 사용한다.</li>
+    <li><code>object</code> 싱글턴과 <code>companion object</code>를 활용한다.</li>
+    <li>구조 분해 선언으로 값을 꺼낸다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>핵심 차이:</b> Java의 <code>enum</code>은 상수 모음이라 데이터 조합 표현이 제한적이고, POJO는 equals/hashCode 작성이 번거롭습니다. Kotlin은 <b>data class</b>(값 그 자체), <b>sealed class</b>(제한된 선택권), <b>object</b>(하나뿐인 인스턴스) 세 도구로 모델링을 끝냅니다. <code>Result&lt;T,E&gt;</code>류의 성공/실패 모델은 10장의 조합으로 만듭니다.</div>
+
+<pre class="code"><span class="k">data class</span> <span class="t">Point</span>(<span class="k">val</span> x: <span class="t">Int</span>, <span class="k">val</span> y: <span class="t">Int</span>)
+<span class="c">// 자동 생성: equals, hashCode, toString, copy, component1..N</span>
+
+<span class="k">sealed class</span> <span class="t">UiState</span> {
+    <span class="k">object</span> <span class="t">Loading</span> : <span class="t">UiState</span>()
+    <span class="k">data class</span> <span class="t">Success</span>(<span class="k">val</span> items: <span class="t">List</span>&lt;<span class="t">String</span>&gt;) : <span class="t">UiState</span>()
+    <span class="k">data class</span> <span class="t">Error</span>(<span class="k">val</span> msg: <span class="t">String</span>) : <span class="t">UiState</span>()
+}   <span class="c">// when으로 다룰 때 else 없이도 완전성 보장!</span></pre>
+
+<h3>실습 10-1. 데이터 클래스와 copy</h3>
+<div class="lab" data-lab="enum1">
+  <div class="lab-head"><span class="badge core">CORE</span><h4>data class의 자동 생성 멤버</h4><span class="file">lab_10_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — equals(값 비교), toString, copy 관찰. ② <code>copy</code>에서 일부 필드만 바꾸는 패턴(불변 갱신)을 익히세요. ③ 구조 분해 <code>val (x, y) = p</code>가 componentN 덕분에 가능함을 확인하세요.</div>
+  <textarea spellcheck="false">data class User(val name: String, val age: Int, val email: String = "")
+
+data class Point(val x: Int, val y: Int)
+
+fun main() {
+    val u1 = User("김철수", 25, "kim@example.com")
+    val u2 = User("김철수", 25, "kim@example.com")
+
+    println("u1 = $u1")                       // 자동 toString
+    println("u1 == u2? ${u1 == u2}")          // 자동 equals — 값 비교
+    println("동일 인스턴스? ${u1 === u2}")      // 참조는 다름
+
+    // copy — 일부만 바꾼 새 인스턴스 (불변 갱신 패턴)
+    val u3 = u1.copy(age = 26)
+    println("생일 후: $u3")
+    println("u1 == u3? ${u1 == u3}")
+
+    // 구조 분해 — componentN 함수 덕분
+    val (name, age) = u1
+    println("분해: name=$name, age=$age")
+
+    val p = Point(3, 7)
+    val (x, y) = p
+    println("점: ($x, $y)")
+
+    // Pair/Triple도 data class — 간단한 다중 반환에 유용
+    val (q, r) = 17 to 5
+    println("17 to 5 → q=$q, r=$r")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('enum1')">Run (실행)</button><button class="reset" onclick="resetLab('enum1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-enum1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 10-2. sealed + when의 완전성 검사, object</h3>
+<div class="lab" data-lab="enum2">
+  <div class="lab-head"><span class="badge core">CORE</span><h4>제한된 계층으로 안전한 상태 모델링</h4><span class="file">lab_10_2.kt</span></div>
+  <div class="lab-desc">Java의 NULL 체크 누락·switch default 누락은 런타임 버그지만, Kotlin은 <b>sealed 계층 + when</b>으로 <b>새 상태 추가 시 컴파일 에러</b>로 놓치지 않게 합니다. 안드로이드 UI 상태 관리의 표준 패턴입니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행. ② <code>handle</code>의 <code>is Error</code> 분기를 주석 처리하면 <code>'when' expression must be exhaustive</code> 컴파일 에러가 남을 확인 — Java switch는 케이스를 빠뜨려도 조용히 통과되지만 Kotlin은 빌드가 실패합니다. ③ <code>object Counter</code>를 두 곳에서 접근해 싱글턴임을 확인하세요.</div>
+  <textarea spellcheck="false">sealed class UiState {
+    object Loading : UiState()
+    data class Success(val items: List&lt;String&gt;) : UiState()
+    data class Error(val message: String) : UiState()
+}
+
+fun handle(state: UiState) {
+    when (state) {                        // else 불필요 — 완전성 보장
+        UiState.Loading -&gt; println("로딩 중...")
+        is UiState.Success -&gt; println("성공: ${state.items}")   // 스마트 캐스트
+        is UiState.Error -&gt; println("실패: ${state.message}")
+        // 이 분기를 주석 처리하면 → 'when' must be exhaustive 에러!
+    }
+}
+
+object Counter {                          // 싱글턴 — object 선언
+    var count = 0
+    fun bump() = ++count
+}
+
+class UserRepo {
+    companion object {                    // 클래스 단위 정적 멤버
+        const val MAX_SIZE = 100
+        fun default() = UserRepo()
+    }
+}
+
+fun main() {
+    handle(UiState.Loading)
+    handle(UiState.Success(listOf("사과", "배")))
+    handle(UiState.Error("네트워크 끊김"))
+
+    // object는 전역 하나뿐인 인스턴스
+    Counter.bump(); Counter.bump()
+    println("counter = ${Counter.count} (어디서 접근해도 같은 객체)")
+
+    println("companion: ${UserRepo.MAX_SIZE}, ${UserRepo.default()}")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('enum2')">Run (실행)</button><button class="reset" onclick="resetLab('enum2')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-enum2">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<h2 class="part-title" id="part-3">PART 3 · 확장</h2>
+
+<!-- ========== 11장 ========== -->
+<section class="doc" id="p11-sec">
+<h2 id="p11">11장. 널 안전성 <span class="tag-core">핵심</span></h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li><code>String</code>과 <code>String?</code>의 차이 — 널 가능성이 타입의 일부임을 이해한다.</li>
+    <li><code>?.</code>(안전 호출), <code>?:</code>(엘비스), <code>!!</code>(비널 단언)을 상황에 맞게 고른다.</li>
+    <li><code>let</code>과 스마트 캐스트로 널 체크 후 코드를 깔끔하게 작성한다.</li>
+    <li><code>lateinit</code>, 플랫폼 타입 같은 현실적 주제를 안다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>왜 중요한가:</b> Java에서 NPE는 가장 흔한 크래시입니다. Kotlin은 <b>널 가능성을 타입에 넣어</b> 컴파일러가 모든 널 위험을 검사합니다. 널이 될 수 있는 값은 <code>?</code> 타입이고, 이런 값은 <b>안전 도구를 거치지 않으면 접근 자체가 불가능</b>합니다.</div>
+
+<h3>11-1. 널 다루는 도구 3종</h3>
+<pre class="code"><span class="k">val</span> s: <span class="t">String?</span> = <span class="k">null</span>
+
+s?.length                  <span class="c">// 안전 호출 — s가 널이면 전체가 null</span>
+s?.length ?: <span class="x">0</span>             <span class="c">// 엘비스 — 널이면 0 (기본값)</span>
+s!!.length                 <span class="c">// 단언 — 널이면 NPE 발생 (최후의 수단)</span>
+
+<span class="c">// let — 널이 아닐 때만 블록 실행</span>
+s?.<span class="n">let</span> { <span class="n">println</span>(<span class="s">"길이 = ${it.length}"</span>) }</pre>
+<div class="warn"><b><code>!!</code> 사용 금지 습관:</b> <code>!!</code>는 "널이 절대 없다고 나 선포한다"는 뜻으로, 틀리면 NPE가 그대로 터집니다. <code>?. + ?: </code> 또는 명시적 null 체크(스마트 캐스트)로 대체 가능한지 먼저 고르세요. <code>!!</code>가 정당한 곳은 "생명주기상 논리적으로 확실히 있는 값" 정도입니다.</div>
+
+<h3>실습 11-1. 안전 호출·엘비스·let</h3>
+<div class="lab" data-lab="null1">
+  <div class="lab-head"><span class="badge core">CORE</span><h4>NULL 없는 세상</h4><span class="file">lab_11_1.kt</span></div>
+  <div class="lab-desc">Java에서 <code>if (s != null)</code> 체크를 깜빡하면 NPE지만, Kotlin은 <code>String?</code>에 <b>안전 도구 없이 접근하는 코드 자체가 컴파일되지 않습니다.</b></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — 각 도구의 출력 관찰. ② <code>findUser(99)</code>의 id를 1, 2로 바꿔 흐름 변화 확인. ③ <code>maybeName!!</code> 주석을 풀어 널 단언이 런타임 NPE로 이어지는 것도 확인하세요.</div>
+  <textarea spellcheck="false">fun findUser(id: Int): String? = when (id) {
+    1 -&gt; "김철수"
+    2 -&gt; "이영희"
+    else -&gt; null
+}
+
+fun main() {
+    // 도구 1: 안전 호출 ?. — 널이면 전체가 null
+    println("1번: ${findUser(1)?.length} 글자")
+    println("99번: ${findUser(99)?.length} 글자")   // null 출력
+
+    // 도구 2: 엘비스 ?: — 널이면 기본값
+    val name99 = findUser(99) ?: "익명"
+    println("99번 이름: $name99")
+
+    // ?: throw 조합 — 널이면 예외로 강제
+    val name1 = findUser(1) ?: throw IllegalArgumentException("사용자 없음")
+    println("1번 이름: $name1")
+
+    // 도구 3: ?.let — 널이 아닐 때만 실행
+    findUser(2)?.let { println("let으로 처리: $it") }
+    findUser(99)?.let { println("이건 안 나옴: $it") }
+
+    // 연쇄 안전 호출 — 중간에 하나라도 널이면 전체 null
+    val orders: Map&lt;String, List&lt;Int&gt;&gt; = mapOf("김철수" to listOf(10, 20))
+    println("철수 첫 주문: ${orders["김철수"]?.firstOrNull()}")
+    println("없는 고객 첫 주문: ${orders["홍길동"]?.firstOrNull()}")
+
+    // ❌ 주석 해제 — 널 단언 !!는 널이면 NPE (런타임 크래시)
+    // val crash = findUser(99)!!
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('null1')">Run (실행)</button><button class="reset" onclick="resetLab('null1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-null1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 11-2. 스마트 캐스트와 초기화 패턴</h3>
+<div class="lab" data-lab="null2">
+  <div class="lab-head"><span class="badge core">CORE</span><h4>검사 후 자동 캐스트</h4><span class="file">lab_11_2.kt</span></div>
+  <div class="lab-desc">Java는 <code>if (s != null) { s.length() }</code>에도 s가 effectively final이 아니면 캐스트가 필요했지만, Kotlin은 <b>null 검사 후 자동으로 비널 타입으로 취급</b>합니다(스마트 캐스트).</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행. ② <code>describe</code>의 null 체크를 지우면 <code>only safe (?.) calls allowed</code> 에러가 남을 확인. ③ <code>require</code>로 계약을 지키는 습관을 익히세요(12장에서 예외와 연결).</div>
+  <textarea spellcheck="false">fun describe(s: String?): String {
+    // null 검사 후에는 스마트 캐스트로 s.length 직접 접근 가능
+    return if (s == null) "널 문자열"
+           else "길이 ${s.length}: $s"      // 자동 캐스트!
+}
+
+fun strlen(s: String?): Int {
+    s ?: return 0            // 엘비스 + 조기 반환
+    return s.length          // 이 줄도 스마트 캐스트 적용
+}
+
+class Settings {
+    // lateinit — 나중에 반드시 초기화됨을 약속 (주로 프레임워크 주입용)
+    lateinit var database: String
+
+    fun connect(db: String) {
+        require(db.isNotBlank()) { "DB 이름 필요" }
+        database = db
+    }
+
+    fun query(sql: String) {
+        if (!::database.isInitialized) {    // 초기화 여부 검사
+            println("(연결 전 — 쿼리 무시: $sql)")
+            return
+        }
+        println("[$database] 실행: $sql")
+    }
+}
+
+fun main() {
+    println(describe("안녕 Kotlin"))
+    println(describe(null))
+    println("strlen = ${strlen(null)}, ${strlen("abc")}")
+
+    val s = Settings()
+    s.query("SELECT 1")
+    s.connect("메인DB")
+    s.query("SELECT 1")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('null2')">Run (실행)</button><button class="reset" onclick="resetLab('null2')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-null2">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>11-3. 널 도구 선택 가이드</h3>
+<table class="tbl">
+  <tr><th>상황</th><th>도구</th><th>예</th></tr>
+  <tr><td>널이면 기본값</td><td><code>?:</code> (엘비스)</td><td><code>name ?: "무명"</code></td></tr>
+  <tr><td>널이면 그냥 건너뜀</td><td><code>?.</code> 또는 <code>?..let</code></td><td><code>user?.notify()</code></td></tr>
+  <tr><td>널이면 예외가 정답</td><td><code>?: throw</code> / <code>requireNotNull</code></td><td><code>id ?: error("필수")</code></td></tr>
+  <tr><td>널 여부에 따라 분기</td><td><code>if (x == null)</code> 스마트 캐스트</td><td>복잡한 로직</td></tr>
+  <tr><td>논리상 확실히 비널</td><td><code>!!</code> (최후 수단)</td><td>테스트, 생명주기 보장 값</td></tr>
+</table>
+</section>
+
+<!-- ========== 12장 ========== -->
+<section class="doc" id="p12-sec">
+<h2 id="p12">12장. 예외 처리</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li><code>try-catch-finally</code> 구조를 Java와 비교하며 사용한다.</li>
+    <li><code>try</code>가 <b>표현식</b>임을 활용해 값을 만든다.</li>
+    <li><code>require</code>/<code>check</code>/<code>error</code> 계약 함수를 활용한다.</li>
+    <li>checked exception이 없는 Kotlin의 설계 이유를 이해한다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>설계 원칙:</b> Kotlin에는 Java의 checked exception이 없습니다. <code>throws</code> 선언도 강제되지 않습니다 — 실무에서 checked exception이 <code>catch 후 무시</code> 같은 안티패턴을 낳았기 때문입니다. 대신 <b>예외 가능성은 문서화(KDoc @throws)로</b> 알리고, 함수 계약은 <code>require</code>(인자 검증), <code>check</code>(상태 검증)로 명시합니다.</div>
+
+<pre class="code"><span class="k">fun</span> <span class="n">parse</span>(s: <span class="t">String</span>): <span class="t">Int</span> =
+    <span class="k">try</span> { s.toInt() }
+    <span class="k">catch</span> (e: <span class="t">NumberFormatException</span>) { <span class="x">0</span> }   <span class="c">// try가 값이 된다</span>
+
+<span class="k">fun</span> <span class="n">setAge</span>(age: <span class="t">Int</span>) {
+    <span class="n">require</span>(age &gt;= <span class="x">0</span>) { <span class="s">"나이는 음수 불가: $age"</span> }  <span class="c">// IllegalArgumentException</span>
+}</pre>
+
+<h3>실습 12-1. try-catch-finally와 예외 계층</h3>
+<div class="lab" data-lab="exc1">
+  <div class="lab-head"><span class="badge">RUN</span><h4>기본 예외 처리</h4><span class="file">lab_12_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — catch 순서와 finally 흐름 관찰. ② <code>catch (e: NumberFormatException)</code>을 제거하면 프로그램이 어떻게 되는지 확인. ③ 사용자 정의 예외를 하나 추가해 보세요.</div>
+  <textarea spellcheck="false">class AppException(message: String) : Exception(message)   // 사용자 정의 예외
+
+fun riskyParse(s: String): Int {
+    if (s == "위험") throw AppException("의도된 예외")
+    return s.toInt()      // 실패 시 NumberFormatException
+}
+
+fun main() {
+    // try-catch 기본 구조 (Java와 동일)
+    try {
+        val n = riskyParse("123")
+        println("파싱 성공: $n")
+    } catch (e: NumberFormatException) {
+        println("숫자 아님: ${e.message}")
+    } finally {
+        println("(첫 시도 종료)")
+    }
+
+    // 여러 catch — 순서 중요 (자식 예외가 먼저)
+    for (input in listOf("abc", "위험", "77")) {
+        try {
+            println("$input → ${riskyParse(input)}")
+        } catch (e: AppException) {
+            println("앱 예외: ${e.message}")
+        } catch (e: Exception) {
+            println("일반 예외: ${e.message}")
+        }
+    }
+
+    // finally는 예외 여부와 무관하게 항상 실행
+    try {
+        println("작업 시작")
+        riskyParse("x")
+    } catch (e: Exception) {
+        println("복구: ${e.message}")
+    } finally {
+        println("리소스 정리 (항상 실행)")
+    }
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('exc1')">Run (실행)</button><button class="reset" onclick="resetLab('exc1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-exc1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 12-2. try 표현식과 계약 함수</h3>
+<div class="lab" data-lab="exc2">
+  <div class="lab-head"><span class="badge">RUN</span><h4>try가 값이 되는 것, require/check</h4><span class="file">lab_12_2.kt</span></div>
+  <div class="lab-desc">여러 단계의 연산에서 예외를 값으로 변환해 깔끔하게 흐르게 하는 실전 패턴입니다. Java라면 각 단계마다 try-catch 블록이 중첩되던 상황입니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — 실패 입력이 null/기본값으로 흐르는 것 관찰. ② <code>require</code> 조건을 깨뜨려 <code>IllegalArgumentException</code> 메시지를 확인. ③ <code>runCatching</code>이 Result를 반환함을 12장 실습과 비교하며 관찰하세요.</div>
+  <textarea spellcheck="false">// try 표현식 — 성공 시 값, 실패 시 기본값
+fun parseOrDefault(s: String, default: Int): Int =
+    try { s.toInt() } catch (e: NumberFormatException) { default }
+
+// runCatching — Result 타입으로 성공/실패를 값으로 (12장 + 10장 sealed 사고)
+fun safeDivide(a: Int, b: Int): Result&lt;Int&gt; = runCatching {
+    check(b != 0) { "0으로 나눌 수 없음" }
+    a / b
+}
+
+fun setAge(age: Int) {
+    require(age in 0..150) { "나이는 0~150: $age" }   // IllegalArgumentException
+    println("나이 설정: $age")
+}
+
+fun main() {
+    println("parseOrDefault: \"42\" → ${parseOrDefault("42", -1)}")
+    println("parseOrDefault: \"abc\" → ${parseOrDefault("abc", -1)}")
+
+    // Result 다루기 — 성공/실패를 값처럼 전달
+    for (pair in listOf(10 to 2, 10 to 0)) {
+        val (a, b) = pair
+        safeDivide(a, b)
+            .onSuccess { println("$a / $b = $it") }
+            .onFailure { println("$a / $b 실패 → ${it.message}") }
+    }
+    println("결과 꺼내기: ${safeDivide(8, 4).getOrNull()}, ${safeDivide(8, 0).getOrNull()}")
+
+    // require — 호출자 버그를 조기에 잡기
+    setAge(30)
+    try {
+        setAge(-3)
+    } catch (e: IllegalArgumentException) {
+        println("계약 위반: ${e.message}")
+    }
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('exc2')">Run (실행)</button><button class="reset" onclick="resetLab('exc2')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-exc2">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<!-- ========== 13장 ========== -->
+<section class="doc" id="p13-sec">
+<h2 id="p13">13장. 컬렉션</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li><code>List</code>/<code>Set</code>/<code>Map</code>의 읽기전용·가변 인터페이스 구분을 안다.</li>
+    <li>인덱스 접근(예외)과 <code>getOrNull</code>(null)의 차이를 안다.</li>
+    <li><code>groupBy</code>, <code>associate</code> 등 실전 변환 패턴을 익힌다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>Java 대응:</b> <code>listOf</code>는 <code>List.of</code>(불변), <code>mutableListOf</code>는 <code>ArrayList</code>입니다. 결정적 차이: Kotlin은 <b>읽기전용 인터페이스와 가변 인터페이스가 타입으로 분리</b>되어 있습니다. <code>List&lt;T&gt;</code>를 받는 함수는 실수로라도 수정할 수 없고, 수정이 필요하면 <code>MutableList&lt;T&gt;</code>를 명시해야 합니다. <code>mutableListOf</code>가 만든 리스트도 <code>List</code>로 전달하면 읽기전용 취급됩니다.</div>
+
+<h3>13-1. 컬렉션 생성 함수</h3>
+<table class="tbl">
+  <tr><th>타입</th><th>읽기전용</th><th>가변</th></tr>
+  <tr><td>List (순서 O, 중복 O)</td><td><code>listOf(1, 2, 3)</code></td><td><code>mutableListOf(1, 2, 3)</code></td></tr>
+  <tr><td>Set (중복 X)</td><td><code>setOf("a", "b")</code></td><td><code>mutableSetOf("a", "b")</code></td></tr>
+  <tr><td>Map (키→값)</td><td><code>mapOf("a" to 1)</code></td><td><code>mutableMapOf("a" to 1)</code></td></tr>
+</table>
+
+<h3>실습 13-1. List — 가장 많이 쓰는 컬렉션</h3>
+<div class="lab" data-lab="col1">
+  <div class="lab-head"><span class="badge">RUN</span><h4>List의 기본과 안전 접근</h4><span class="file">lab_13_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행. ② <code>numbers[10]</code> 주석 해제 후 IndexOutOfBoundsException 확인. ③ <code>readOnly</code>에 <code>add</code>를 호출해 보면 컴파일 에러가 남을 확인 — <b>타입이 읽기전용임을 보장</b>합니다.</div>
+  <textarea spellcheck="false">fun main() {
+    // 생성
+    val numbers = mutableListOf(1, 2, 3)
+    numbers.add(4)
+    numbers += 5                       // plusAssign 연산자 오버로딩
+    println("가변: $numbers")
+
+    // 읽기전용 뷰 — 이 타입으로는 add 자체가 컴파일 에러
+    val readOnly: List&lt;Int&gt; = numbers
+    println("읽기전용: $readOnly")
+    // readOnly.add(6)                 // ❌ unresolved reference: add
+
+    // 접근: 인덱스(범위 초과 시 예외) vs getOrNull(null)
+    println("numbers[1] = ${numbers[1]}")
+    println("numbers.getOrNull(99) = ${numbers.getOrNull(99)} — 예외 없이 null")
+    // println(numbers[10])            // ❌ IndexOutOfBoundsException
+
+    // first/last는 빈 컬렉션에서 예외 — OrNull 계열이 안전
+    val empty = listOf&lt;Int&gt;()
+    println("빈 리스트: firstOrNull=${empty.firstOrNull()}, 마지막=${empty.lastOrNull()}")
+
+    // 검색
+    println("3 포함? ${3 in numbers}, 위치 = ${numbers.indexOf(3)}")
+
+    // 슬라이싱
+    println("1..3 구간: ${numbers.slice(0..2)}")
+
+    // 원소 수정과 정렬
+    val scores = mutableListOf(90, 85, 77)
+    scores[0] = 95
+    scores.sort()                      // 오름차순 정렬 (원본 변경)
+    println("정렬 후: $scores")
+    println("내림차순(새 리스트): ${scores.sortedDescending()}")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('col1')">Run (실행)</button><button class="reset" onclick="resetLab('col1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-col1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 13-2. Map과 Set</h3>
+<div class="lab" data-lab="col2">
+  <div class="lab-head"><span class="badge">RUN</span><h4>맵의 모든 것 — 조회·기본값·그룹핑</h4><span class="file">lab_13_2.kt</span></div>
+  <div class="lab-desc">Java의 <code>getOrDefault</code>, <code>merge</code>로 흩어져 있던 패턴이 Kotlin은 <code>getOrDefault</code>, <code>getOrElse</code>, <code>groupBy</code> 등으로 통일됩니다. 빈도 계산의 정석을 관찰하세요.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — 빈도 계산 패턴 주목. ② words 배열에 단어를 추가해 결과 변화 확인. ③ <code>groupBy</code>를 <code>associateBy</code>로 바꾸면 어떻게 달라지는지 실험해 보세요.</div>
+  <textarea spellcheck="false">fun main() {
+    // Map 생성과 접근
+    val ages = mapOf("김철수" to 25, "이영희" to 30)
+    println("철수 나이 = ${ages["김철수"]}")          // 키 없으면 null
+    println("없는 키 = ${ages["홍길동"]} — 예외 없이 null")
+    println("없는 키 기본값 = ${ages.getOrElse("홍길동") { -1 }}")
+
+    // 가변 Map
+    val stock = mutableMapOf("사과" to 3)
+    stock["바나나"] = 5                       // 삽입/갱신
+    stock["사과"] = stock.getValue("사과") + 2 // 갱신
+    println("재고: $stock")
+
+    // 키가 없을 때만 삽입 — putIfAbsent 대신 getOrPut
+    val counts = mutableMapOf&lt;String, Int&gt;()
+    counts.getOrPut("a") { 0 }
+    counts["a"] = counts.getValue("a") + 1
+    println("getOrPut 후: $counts")
+
+    // 빈도 계산의 정석 — groupBy + eachCount
+    val words = listOf("kotlin", "is", "fun", "kotlin", "safe", "kotlin")
+    val freq = words.groupingBy { it }.eachCount()
+    println("빈도: $freq")
+
+    // groupBy — 값 기준 그룹핑
+    val nums = listOf(1, 2, 3, 4, 5, 6)
+    println("홀짝: ${nums.groupBy { if (it % 2 == 0) "짝수" else "홀수" }}")
+
+    // Set — 중복 제거
+    val duplicated = listOf(1, 2, 2, 3, 3, 3)
+    println("중복 제거: ${duplicated.toSet()}")
+    println("교집합: ${setOf(1, 2, 3) intersect setOf(2, 3, 4)}")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('col2')">Run (실행)</button><button class="reset" onclick="resetLab('col2')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-col2">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<!-- ========== 14장 ========== -->
+<section class="doc" id="p14-sec">
+<h2 id="p14">14장. 람다와 고차 함수</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li>람다 문법 <code>{ 매개변수 -&gt; 본문 }</code>과 <code>it</code> 암시적 이름을 익힌다.</li>
+    <li>함수 타입 <code>(Int) -&gt; Int</code>로 함수를 값처럼 전달한다.</li>
+    <li>후행 람da 문법으로 API를 자연어처럼 읽는다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>고차 함수란?</b> 함수를 매개변수로 받거나 반환하는 함수입니다. Java에서는 함수형 인터페이스(<code>Function</code>, <code>Predicate</code>)로 흉내 내지만, Kotlin은 <b>함수 타입이 언어 기본</b>입니다. <code>filter { it &gt; 5 }</code> 같은 DSL 스타일 코드가 모두 여기서 나옵니다.</div>
+
+<pre class="code"><span class="c">// 람다의 기본 형태</span>
+<span class="k">val</span> square = { x: <span class="t">Int</span> -&gt; x * x }
+<span class="k">val</span> square2: (<span class="t">Int</span>) -&gt; <span class="t">Int</span> = { it * it }   <span class="c">// 타입 명시 시 it 사용</span>
+
+<span class="c">// 고차 함수 — 연산을 매개변수로 받음</span>
+<span class="k">fun</span> <span class="n">operate</span>(a: <span class="t">Int</span>, b: <span class="t">Int</span>, op: (<span class="t">Int</span>, <span class="t">Int</span>) -&gt; <span class="t">Int</span>) = op(a, b)
+
+<span class="n">operate</span>(<span class="x">3</span>, <span class="x">5</span>) { a, b -&gt; a + b }   <span class="c">// 후행 람다 — 괄호 밖으로 뺌</span></pre>
+
+<h3>실습 14-1. 람다 기초와 it</h3>
+<div class="lab" data-lab="fun1">
+  <div class="lab-head"><span class="badge">RUN</span><h4>람다 문법 익히기</h4><span class="file">lab_14_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run]으로 출력 확인. ② <code>{ x: Int -&gt; x * x }</code>를 <code>{ it * it }</code>로 바꿀 수 있는 조건(타입을 문맥이 아는 경우)을 생각해 보세요. ③ <code>sortBy</code>의 키를 다른 기준으로 바꿔 보세요.</div>
+  <textarea spellcheck="false">fun main() {
+    // 람다를 변수에 담기
+    val square = { x: Int -&gt; x * x }
+    println("square(7) = ${square(7)}")
+
+    // 타입을 문맥이 추론하면 it 한 글자로 매개변수 생략
+    val evens = listOf(1, 2, 3, 4, 5, 6).filter { it % 2 == 0 }
+    println("짝수: $evens")
+
+    // 매개변수 여러 개는 it 불가 — 이름 붙여야 함
+    val sum = { a: Int, b: Int -&gt; a + b }
+    println("sum(3, 4) = ${sum(3, 4)}")
+
+    // 람다 본문이 여러 줄이면 마지막 식이 값
+    val classify = { n: Int -&gt;
+        if (n >= 0) "양수/영" else "음수"
+    }
+    println(classify(-7))
+
+    // 컬렉션 API가 사실상 람다의 대표 사용처
+    val users = listOf("김철수" to 25, "이영희" to 30, "박민수" to 22)
+    val names = users.map { it.first }
+    println("이름만: $names")
+    println("성인만: ${users.filter { it.second >= 20 }}")
+    println("나이순: ${users.sortedBy { it.second }}")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('fun1')">Run (실행)</button><button class="reset" onclick="resetLab('fun1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-fun1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 14-2. 고차 함수와 후행 람다</h3>
+<div class="lab" data-lab="fun2">
+  <div class="lab-head"><span class="badge">RUN</span><h4>함수를 인자로·반환으로</h4><span class="file">lab_14_2.kt</span></div>
+  <div class="lab-desc">"연산의 뼈대는 고정하고, 변하는 부분만 람다로 주입"하는 패턴 — 템플릿 메서드를 함수로 경량화한 것입니다. 재시도·측정·검증 래퍼가 모두 이 모양입니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — measure가 밀리초를 측정하는 모습 관찰. ② <code>retry</code>의 횟수를 1로 바꾸면 실패가 어떻게 전파되는지 확인. ③ 함수를 반환하는 <code>makeGreeter</code>처럼 자신만의 고차 함수를 만들어 보세요.</div>
+  <textarea spellcheck="false">// 고차 함수: 연산 (Int, Int) -&gt; Int를 받는다
+fun operate(a: Int, b: Int, op: (Int, Int) -&gt; Int): Int = op(a, b)
+
+// 후행 람다 + 뼈대 고정: 실행 시간 측정 래퍼
+fun &lt;T&gt; measure(label: String, block: () -&gt; T): T {
+    val start = System.nanoTime()
+    val result = block()
+    val ms = (System.nanoTime() - start) / 1_000_000.0
+    println("[$label] ${"%.3f".format(ms)}ms")
+    return result
+}
+
+// 실패 시 재시도하는 래퍼
+fun &lt;T&gt; retry(times: Int, block: (attempt: Int) -&gt; T): T {
+    var lastError: Exception? = null
+    repeat(times) { attempt -&gt;
+        try { return block(attempt + 1) }
+        catch (e: Exception) {
+            lastError = e
+            println("  시도 ${attempt + 1} 실패: ${e.message}")
+        }
+    }
+    throw lastError!!
+}
+
+fun main() {
+    // 같은 뼈대에 연산만 교체
+    println("3 + 5 = ${operate(3, 5) { a, b -&gt; a + b }}")
+    println("3 * 5 = ${operate(3, 5) { a, b -&gt; a * b }}")
+    println("max = ${operate(3, 5, ::maxOf)}")     // 함수 참조 ::
+
+    val total = measure("합계") {
+        (1..1_000_000L).sum()
+    }
+    println("합계 결과: $total")
+
+    // 재시도 패턴 — 2번째 성공
+    var attempts = 0
+    val value = retry(3) { attempt -&gt;
+        attempts++
+        if (attempt < 2) throw IllegalStateException("아직 안 됨")
+        "성공 데이터"
+    }
+    println("재시도 결과: $value (총 시도 ${attempts}회)")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('fun2')">Run (실행)</button><button class="reset" onclick="resetLab('fun2')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-fun2">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<h2 class="part-title" id="part-4">PART 4 · 완성</h2>
+
+<!-- ========== 15장 ========== -->
+<section class="doc" id="p15-sec">
+<h2 id="p15">15장. 확장 함수와 제네릭</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li>확장 함수로 기존 클래스를 수정 없이 확장한다.</li>
+    <li>제네릭 함수/클래스와 상한 바운드(<code>&lt;T : Comparable&lt;T&gt;&gt;</code>)를 작성한다.</li>
+    <li>제네릭 + 확장의 조합인 <code>filter</code>/<code>map</code> 같은 표준 함수를 흉내 낸다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>확장 함수란?</b> 이미 존재하는 클래스에 <b>소스를 수정하지 않고</b> 함수를 추가하는 문법입니다. Java 유틸 클래스(<code>StringUtils.isEmpty(s)</code>)와 달리 <code>s.isEmptyOrNull()</code>처럼 수신자 문법으로 읽힙니다. 실제로는 정적 메서드로 컴파일되어 <b>런타임 오버헤드가 없고</b>, 원본 클래스의 private 멤버에는 접근할 수 없습니다(캡슐화 유지).</div>
+
+<h3>15-1. 확장 함수와 확장 프로퍼티</h3>
+<pre class="code"><span class="k">fun</span> <span class="t">String</span>.<span class="n">isBlankOrNull</span>(): <span class="t">Boolean</span> =
+    <span class="k">this</span> == <span class="k">null</span> || <span class="k">this</span>.isBlank()   <span class="c">// String?에도 확장 가능</span>
+
+<span class="k">val</span> <span class="t">String</span>.<span class="n">wordCount</span>: <span class="t">Int</span>
+    <span class="k">get</span>() = split(<span class="s">" "</span>).size          <span class="c">// 확장 프로퍼티</span></pre>
+
+<h3>실습 15-1. 확장 함수 만들기</h3>
+<div class="lab" data-lab="ext1">
+  <div class="lab-head"><span class="badge">RUN</span><h4>String·List 확장</h4><span class="file">lab_15_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행. ② 자신만의 String 확장(<code>truncate</code> 등)을 하나 추가해 보세요. ③ 확장 함수는 <b>정적 해석</b>됨을 확인 — <code>Animal.name</code>과 <code>Dog.name</code> 확장 중 변수의 <b>선언 타입</b> 기준으로 선택됩니다.</div>
+  <textarea spellcheck="false">// String 확장 함수 — 수신자(this)가 String
+fun String.shout(): String = uppercase() + "!!"
+
+// 널 수신자 확장 — String?에도 안전하게 호출 가능
+fun String?.orDash(): String = this ?: "-"
+
+// List 확장 — 두 번째 원소 또는 기본값
+fun &lt;T&gt; List&lt;T&gt;.secondOrNull(): T? = this.getOrNull(1)
+
+// 확장 프로퍼티
+val String.wordCount: Int
+    get() = trim().split(Regex("\\s+")).size
+
+open class Animal
+class Dog : Animal()
+
+fun Animal.name() = "동물"
+fun Dog.name() = "강아지"
+
+fun main() {
+    println("hello".shout())
+    println("${null.orDash()} / ${"값 있음".orDash()}")
+    println("한 칸 씩 띄운 문장".wordCount)
+    println("${listOf(10, 20, 30).secondOrNull()} / ${emptyList&lt;Int&gt;().secondOrNull()}")
+
+    // 확장은 정적 해석 — 변수의 선언 타입 기준!
+    val a: Animal = Dog()
+    println("Animal 타입 변수: ${a.name()}")     // 동물 (Animal 확장)
+    val d = Dog()
+    println("Dog 타입 변수: ${d.name()}")         // 강아지 (Dog 확장)
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('ext1')">Run (실행)</button><button class="reset" onclick="resetLab('ext1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-ext1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 15-2. 제네릭과 상한 바운드</h3>
+<div class="lab" data-lab="generic1">
+  <div class="lab-head"><span class="badge">RUN</span><h4>바운드 = 계약</h4><span class="file">lab_15_2.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행. ② <code>largest</code>에 <code>Comparable</code>이 아닌 타입(예: 아무 클래스)을 넣어보면 컴파일 에러 — 바운드가 계약임을 확인. ③ <code>where</code> 절 형태로도 써 보세요.</div>
+  <textarea spellcheck="false">// T는 비교 가능한 타입이어야 한다 (Comparable 상한 = 계약)
+fun &lt;T : Comparable&lt;T&gt;&gt; largest(list: List&lt;T&gt;): T? {
+    if (list.isEmpty()) return null
+    var max = list[0]
+    for (item in list) {
+        if (item > max) max = item
+    }
+    return max
+}
+
+// 여러 상한 — where 절로 가독성 있게
+fun &lt;T&gt; describe(item: T): String where T : Comparable&lt;T&gt;, T : Any {
+    return "${item::class.simpleName} 중 최댓값 후보: $item"
+}
+
+// 제네릭 클래스 — 두 필드의 타입이 달라도 됨
+class Pair&lt;T, U&gt;(val first: T, val second: U) {
+    fun show() = println("Pair($first, $second)")
+}
+
+// 특정 타입 조합에만 존재하는 확장
+fun Pair&lt;Int, Int&gt;.sum() = first + second
+
+fun main() {
+    println("최댓값: ${largest(listOf(34, 50, 25, 100, 65))}")
+    println("최대 문자: ${largest(listOf('y', 'm', 'a', 'q'))}")
+    println("빈 리스트: ${largest&lt;Int&gt;(emptyList())}")
+
+    println(describe(42))
+
+    val p = Pair(1, "혼합")
+    p.show()
+    val nums = Pair(3, 4)
+    println("sum = ${nums.sum()}")   // Pair&lt;Int, Int&gt; 전용 확장
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('generic1')">Run (실행)</button><button class="reset" onclick="resetLab('generic1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-generic1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>15-3. in/out 공변성 (맛보기)</h3>
+<div class="explain"><b>선언 지정 변성:</b> Java의 <code>? extends</code>(읽기 전용 공변)/<code>? super</code>(쓰기 전용 반공변)가 Kotlin은 <code>out T</code>/<code>in T</code>로 타입 선언에 들어갑니다. <code>List&lt;out T&gt;</code>는 생산만 하므로 <code>List&lt;Dog&gt;</code>를 <code>List&lt;Animal&gt;</code>로 넘길 수 있습니다. 자세한 실습은 생략하고 "읽기만 하면 out, 쓰기만 하면 in"만 기억하세요.</div>
+</section>
+
+<!-- ========== 16장 ========== -->
+<section class="doc" id="p16-sec">
+<h2 id="p16">16장. 연산자 오버로딩과 위임</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li><code>plus</code>/<code>get</code>/<code>compareTo</code> 등 관례(convention) 함수로 연산자를 정의한다.</li>
+    <li><code>by</code> 위임으로 인터페이스 구현을 재사용한다.</li>
+    <li><code>by map</code> 위임 프로퍼티로 설정 읽기를 간결하게 만든다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>연산자 관례:</b> Kotlin은 <code>a + b</code>를 <code>a.plus(b)</code>로 해석합니다. 클래스에 <code>operator</code> 함수를 정의하면 +, -, in, [] 등의 연산자가 작동합니다. 임의 연산자 정의는 불가하고 <b>정해진 관례 목록만</b> 오버로딩할 수 있어 남용이 제한됩니다.</div>
+
+<pre class="code"><span class="k">data class</span> <span class="t">Money</span>(<span class="k">val</span> amount: <span class="t">Long</span>) {
+    <span class="k">operator fun</span> <span class="n">plus</span>(other: <span class="t">Money</span>) = <span class="t">Money</span>(amount + other.amount)
+}
+
+<span class="c">// Money(1000) + Money(500) → Money(1500)</span></pre>
+
+<h3>실습 16-1. 연산자 오버로딩</h3>
+<div class="lab" data-lab="op1">
+  <div class="lab-head"><span class="badge">RUN</span><h4>벡터 클래스에 연산자 붙이기</h4><span class="file">lab_16_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — +, -, * 등이 메서드 호출로 해석됨을 관찰. ② <code>get</code>을 지우면 <code>v[0]</code>가 컴파일 에러가 남을 확인. ③ <code>compareTo</code>와 <code>&gt;=</code>의 연결을 이해하고 Money 클래스에도 적용해 보세요.</div>
+  <textarea spellcheck="false">data class Vector(val x: Double, val y: Double) {
+    operator fun plus(other: Vector) = Vector(x + other.x, y + other.y)
+    operator fun minus(other: Vector) = Vector(x - other.x, y - other.y)
+    operator fun times(k: Double) = Vector(x * k, y * k)
+    operator fun unaryMinus() = Vector(-x, -y)
+
+    operator fun get(index: Int): Double = when (index) {
+        0 -&gt; x
+        1 -&gt; y
+        else -&gt; throw IndexOutOfBoundsException("Vector는 0~1만 지원")
+    }
+
+    override fun toString() = "($x, $y)"
+}
+
+class Version(val major: Int, val minor: Int) : Comparable&lt;Version&gt; {
+    override fun compareTo(other: Version): Int {
+        val m = major.compareTo(other.major)
+        return if (m != 0) m else minor.compareTo(other.minor)
+    }
+    override fun toString() = "$major.$minor"
+}
+
+fun main() {
+    val v1 = Vector(1.0, 2.0)
+    val v2 = Vector(3.0, -1.0)
+
+    println("v1 + v2 = ${v1 + v2}")        // plus
+    println("v1 - v2 = ${v1 - v2}")        // minus
+    println("v1 * 2  = ${v1 * 2.0}")       // times
+    println("-v1     = ${-v1}")            // unaryMinus
+    println("v1[1]   = ${v1[1]}")          // get — 인덱스 접근
+
+    // compareTo 정의하면 비교 연산자가 자동으로 동작
+    println("1.0 &lt; 2.0? ${Version(1, 0) &lt; Version(2, 0)}")
+    println("1.5 &gt;= 1.4? ${Version(1, 5) &gt;= Version(1, 4)}")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('op1')">Run (실행)</button><button class="reset" onclick="resetLab('op1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-op1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 16-2. 클래스 위임 (by)</h3>
+<div class="lab" data-lab="del1">
+  <div class="lab-head"><span class="badge">RUN</span><h4>수동 위임 코드 한 줄로</h4><span class="file">lab_16_2.kt</span></div>
+  <div class="lab-desc">Java의 데코레이터 패턴은 모든 메서드를 수동으로 전달해야 하지만, <b><code>by</code> 위임</b>은 컴파일러가 전달 코드를 자동 생성합니다. 일부만 오버라이드해 나머지는 그대로 위임됩니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — 로그가 찍히는 순서 관찰(오버라이드한 것만 기록됨). ② <code>push</code>를 오버라이드 목록에서 빼면 어떻게 되는지 확인(위임만 됨). ③ <code>Observable</code> 스타일로 확장해 보세요.</div>
+  <textarea spellcheck="false">interface Repository {
+    fun save(item: String)
+    fun find(id: Int): String?
+}
+
+class MemoryRepo : Repository {
+    private val data = mutableMapOf&lt;Int, String&gt;()
+    override fun save(item: String) { data[data.size] = item }
+    override fun find(id: Int) = data[id]
+}
+
+class LoggedRepo(
+    private val inner: Repository,          // 위임 대상
+) : Repository by inner {                   // ← 구현을 inner에게 위임
+
+    override fun save(item: String) {      // 필요한 것만 오버라이드
+        println("[LOG] 저장: $item")
+        inner.save(item)
+    }
+}
+
+fun main() {
+    val repo = LoggedRepo(MemoryRepo())
+    repo.save("상품 A")                    // 오버라이드한 버전
+    repo.save("상품 B")
+    println("조회: ${repo.find(0)}")        // 오버라이드 안 함 → 위임
+    println("조회: ${repo.find(9)}")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('del1')">Run (실행)</button><button class="reset" onclick="resetLab('del1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-del1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 16-3. 위임 프로퍼티</h3>
+<div class="lab" data-lab="del2">
+  <div class="lab-head"><span class="badge">RUN</span><h4>Map 위임 프로퍼티</h4><span class="file">lab_16_3.kt</span></div>
+  <div class="lab-desc">프로퍼티 위임은 getter/setter 로직을 재사용 객체에 맡깁니다. <code>by lazy</code>(9장)도 사실 이 메커니즘입니다. Map 위임은 JSON 파싱 결과를 타입 있게 꺼내는 데 유용합니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — map 키와 프로퍼티 이름이 연결됨을 확인. ② 커스텀 위임(<code>LoggingDelegate</code>)의 접근 로그를 관찰하세요. ③ <code>observable</code> 위임으로 값 변경 알림을 만들어 보세요.</div>
+  <textarea spellcheck="false">import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
+
+class Config(map: Map&lt;String, Any&gt;) {
+    // 프로퍼티 이름이 map의 키가 됨
+    val host: String by map
+    val port: Int by map
+    val debug: Boolean by map
+}
+
+// 커스텀 위임 — 접근을 기록하는 위임 객체
+class LoggingDelegate&lt;T&gt;(private var value: T) : ReadWriteProperty&lt;Any?, T&gt; {
+    override fun getValue(thisRef: Any?, property: KProperty&lt;*&gt;): T {
+        println("  (get ${property.name} = $value)")
+        return value
+    }
+    override fun setValue(thisRef: Any?, property: KProperty&lt;*&gt;, value: T) {
+        println("  (set ${property.name}: ${this.value} → $value)")
+        this.value = value
+    }
+}
+
+class Game {
+    var score: Int by LoggingDelegate(0)
+    var name: String by LoggingDelegate("무명")
+}
+
+fun main() {
+    val config = Config(mapOf(
+        "host" to "localhost",
+        "port" to 8080,
+        "debug" to true,
+    ))
+    println("${config.host}:${config.port} (debug=${config.debug})")
+
+    val g = Game()
+    g.score = 10
+    g.name = "플레이어1"
+    println("최종: ${g.name} 점수 ${g.score}")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('del2')">Run (실행)</button><button class="reset" onclick="resetLab('del2')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-del2">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<!-- ========== 17장 ========== -->
+<section class="doc" id="p17-sec">
+<h2 id="p17">17장. 패키지와 테스트</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li>패키지 구조와 <code>import</code>의 역할을 이해한다.</li>
+    <li>최상위 함수/프로퍼티가 Java의 static 유틸을 대체함을 안다.</li>
+    <li>kotlin.test로 단위 테스트를 작성한다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>최상위 선언:</b> Java는 모든 코드가 클래스 안에 있어야 하지만, Kotlin은 <b>함수·프로퍼티를 파일 최상위에</b> 둘 수 있습니다. <code>StringUtils.md5(s)</code> 같은 정적 유틸 대신 파일에 <code>fun String.md5()</code>를 두면 됩니다. 클래스 선언 없는 main, 2장의 <code>Calculator</code> 테스트도 이 원리입니다.</div>
+
+<pre class="code"><span class="k">package</span> com.example.utils          <span class="c">// 파일 상단의 패키지 선언</span>
+
+<span class="k">import</span> kotlin.math.PI               <span class="c">// 개별 import</span>
+<span class="k">import</span> kotlin.math.*                <span class="c">// 와일드카드 (권장하지 않음)</span>
+
+<span class="c">// 최상위 함수 — 어느 클래스에도 속하지 않음</span>
+<span class="k">fun</span> <span class="n">log</span>(msg: <span class="t">String</span>) { ... }</pre>
+
+<h3>실습 17-1. 최상위 함수와 테스트</h3>
+<div class="lab" data-lab="mod1">
+  <div class="lab-head"><span class="badge">RUN</span><h4>유틸 함수와 kotlin.test</h4><span class="file">lab_17_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행. ② 테스트 코드는 로컬에서 <code>./gradlew test</code>로 실행됨을 기억하세요. ③ <code>isValidEmail</code>에 더 많은 케이스를 만들고 테스트를 추가해 보세요.</div>
+  <textarea spellcheck="false">import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+// 최상위 유틸 함수 — 별도 클래스 불필요
+fun isValidEmail(s: String): Boolean {
+    val at = s.indexOf('@')
+    if (at <= 0) return false
+    val domain = s.substring(at + 1)
+    return domain.contains('.') && !domain.endsWith(".")
+}
+
+fun main() {
+    println("user@test.com → ${isValidEmail("user@test.com")}")
+    println("no-at-sign → ${isValidEmail("no-at-sign")}")
+    println("bad@ → ${isValidEmail("bad@")}")
+}
+
+// ── 단위 테스트 (./gradlew test에서 실행) ──
+class EmailTest {
+    @Test
+    fun `정상 이메일`() {
+        assertTrue(isValidEmail("a@b.com"))
+    }
+
+    @Test
+    fun `골뱅이 없으면 거짓`() {
+        assertFalse(isValidEmail("abc"))
+    }
+
+    @Test
+    fun `도메인에 점 없으면 거짓`() {
+        assertFalse(isValidEmail("a@localhost"))
+    }
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('mod1')">Run (실행)</button><button class="reset" onclick="resetLab('mod1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-mod1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<!-- ========== 18장 ========== -->
+<section class="doc" id="p18-sec">
+<h2 id="p18">18장. 실전 프로젝트 — 지금까지의 종합</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li>data class + sealed + when + 컬렉션 + 예외를 조합한 완성형 프로그램을 읽고 수정한다.</li>
+    <li>실무적 패턴(상태 모델링, Result, 검증)을 체득한다.</li>
+  </ul>
+</div>
+
+<h3>실습 18-1. 성적 관리 프로그램</h3>
+<div class="lab" data-lab="proj1">
+  <div class="lab-head"><span class="badge">RUN</span><h4>학생 성적 관리 — 전 장 종합</h4><span class="file">lab_18_1.kt</span></div>
+  <div class="lab-desc">10장(data·sealed)·11장(널 안전)·12장(예외·Result)·13장(컬렉션)·14장(람다)이 하나의 프로그램에 녹아 있습니다. 각 부분이 어느 장의 개념인지 주석으로 표시했습니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 후 출력 흐름을 추적. ② <code>addStudent</code>에 음수 점수 학생을 추가해 에러 경로를 확인. ③ 상위 3명 출력을 상위 2명으로 바꿔보세요. ④ <code>Grade.from</code>에 <code>95..100</code> 구간을 추가해 <code>A+</code>를 만들어 보세요.</div>
+  <textarea spellcheck="false">import kotlin.math.roundToInt
+
+// ── 10장: sealed로 제한된 선택권 ──
+sealed class Grade {
+    abstract val label: String
+
+    object A : Grade() { override val label = "A" }
+    object B : Grade() { override val label = "B" }
+    object C : Grade() { override val label = "C" }
+    object D : Grade() { override val label = "D" }
+    object F : Grade() { override val label = "F" }
+
+    companion object {
+        fun from(score: Int): Grade = when (score) {
+            in 90..100 -&gt; A
+            in 80..89  -&gt; B
+            in 70..79  -&gt; C
+            in 60..69  -&gt; D
+            in 0..59   -&gt; F
+            else -&gt; throw IllegalArgumentException("점수는 0~100: $score")
+        }
+    }
+}
+
+// ── 10장: data class는 값 그 자체 ──
+data class Student(val name: String, val score: Int)
+
+// ── 12장: 사용자 정의 예외 ──
+class SchoolException(message: String) : Exception(message)
+
+// ── 7장: 캡슐화된 관리자 ──
+class School {
+    private val students = mutableListOf&lt;Student&gt;()
+
+    fun addStudent(name: String, score: Int) {
+        if (name.isBlank()) throw SchoolException("이름이 비어 있음")
+        if (score !in 0..100) throw SchoolException("점수 $score 는 0~100 범위 초과")
+        if (students.any { it.name == name }) throw SchoolException("$name 학생이 이미 존재함")
+        students += Student(name, score)
+    }
+
+    // ── 11장: 빈 학급은 null — 널 안전 계약 ──
+    fun average(): Double? {
+        if (students.isEmpty()) return null
+        return students.map { it.score }.average()
+    }
+
+    fun topStudent(): Student? = students.maxByOrNull { it.score }
+
+    // ── 13장: groupBy로 학점 분포 ──
+    fun gradeDistribution(): Map&lt;String, Int&gt; =
+        students.groupBy { Grade.from(it.score).label }
+            .mapValues { (_, v) -&gt; v.size }
+
+    val size get() = students.size
+}
+
+fun main() {
+    val school = School()
+
+    school.addStudent("김철수", 95)
+    school.addStudent("이영희", 87)
+    school.addStudent("박민수", 73)
+    school.addStudent("최지우", 58)
+
+    println("── 전체 학생 (${school.size}명) ──")
+    for (s in listOf("김철수", "이영희", "박민수", "최지우")) {
+        // 실제로는 school에 조회 함수를 두는 것이 낫지만 실습용으로 재구성
+    }
+
+    // ── 14장: 람다로 데이터 흐름 표현 ──
+    val scores = listOf(95, 87, 73, 58)
+    scores.zip(listOf("김철수", "이영희", "박민수", "최지우"))
+        .sortedByDescending { it.first }
+        .take(3)
+        .forEach { (score, name) -&gt;
+            println("$name: ${score}점 (${Grade.from(score).label})")
+        }
+
+    // ── 11장: 널 안전 소비 ──
+    val avg = school.average()
+    println("\n평균: ${"%.1f".format(avg ?: 0.0)}${if (avg == null) " (빈 학급)" else ""}")
+    println("1등: ${school.topStudent()}")
+
+    println("\n── 학점 분포 ──")
+    for ((grade, count) in school.gradeDistribution()) {
+        println("$grade: ${count}명")
+    }
+
+    // 에러 경로
+    try {
+        school.addStudent("", 50)
+    } catch (e: SchoolException) {
+        println("\n에러: ${e.message}")
+    }
+    try {
+        school.addStudent("홍길동", 105)
+    } catch (e: SchoolException) {
+        println("에러: ${e.message}")
+    }
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('proj1')">Run (실행)</button><button class="reset" onclick="resetLab('proj1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-proj1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<h2 class="part-title" id="part-5">PART 5 · 심화</h2>
+
+<!-- ========== 19장 ========== -->
+<section class="doc" id="p19-sec">
+<h2 id="p19">19장. 컬렉션 연산 심화·시퀀스 <span class="tag-new">심화</span></h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li><code>filter</code>/<code>map</code>/<code>fold</code> 체인을 자유롭게 조합한다.</li>
+    <li><b>지연 평가</b>(Sequence)와 <b>즉시 평가</b>(List)의 차이를 이해한다.</li>
+    <li><code>associate</code>, <code>zip</code>, <code>chunked</code> 등 실전 변환을 익힌다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>즉시 vs 지연:</b> <code>List.filter{}.map{}</code>는 단계마다 <b>새 컬렉션을 즉시 만듭니다</b>(중간 리스트 낭비). <code>asSequence()</code>로 바꾸면 <b>요소 하나씩 파이프라인을 통과</b>하며, 최종 연산(<code>toList</code>, <code>sum</code>)이 호출될 때 계산됩니다. 대량 데이터·조건부 단락에는 시퀀스, 일반적인 크기는 리스트가 간단하고 좋습니다.</div>
+
+<pre class="code"><span class="k">val</span> evens = (1..100).filter { it % <span class="x">2</span> == <span class="x">0</span> }      <span class="c">// 즉시 — 리스트 2개 생성</span>
+<span class="k">val</span> seq = (1..100).asSequence()                    <span class="c">// 지연 — 아직 계산 안 함</span>
+    .filter { it % <span class="x">2</span> == <span class="x">0</span> }
+    .map { it * <span class="x">10</span> }
+    .take(<span class="x">3</span>)                                        <span class="c">// 3개만 필요 → 6개 요소만 처리!</span>
+    .toList()                                       <span class="c">// 최종 연산 시 실행</span></pre>
+
+<h3>실습 19-1. 조합 연산자 총정리</h3>
+<div class="lab" data-lab="iter1">
+  <div class="lab-head"><span class="badge adv">ADV</span><h4>filter / map / fold / group</h4><span class="file">lab_19_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행. ② <code>filter</code>와 <code>map</code> 순서를 바꿔도 결과가 같음을 확인하고, 어떤 순서가 더 효율적인지 생각해 보세요(먼저 거르면 계산량 감소). ③ <code>sumOf</code>·<code>count</code>·<code>any</code>·<code>all</code>을 하나씩 추가해 보세요.</div>
+  <textarea spellcheck="false">data class Product(val name: String, val price: Int, val category: String)
+
+fun main() {
+    val v = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+
+    // 어댑터 → 소비자 체인
+    val evensDoubled = v.filter { it % 2 == 0 }.map { it * 2 }
+    println("짝수 2배: $evensDoubled")
+
+    println("합계 = ${v.sum()}")
+    println("fold(100) = ${v.fold(100) { acc, x -&gt; acc + x }}")   // 누적기 100에서 시작
+
+    // 조건 검사 소비자
+    println("5보다 큰 첫 수: ${v.firstOrNull { it &gt; 5 }}")
+    println("모두 양수? ${v.all { it &gt; 0}}, 홀수 존재? ${v.any { it % 2 == 1 }}")
+
+    // (인덱스, 값) 쌍
+    for ((i, name) in listOf("철수", "영희", "민수").withIndex()) {
+        println("${i + 1}. $name")
+    }
+
+    // 두 컬렉션 병렬 묶기
+    val names = listOf("A", "B", "C")
+    val scores = listOf(90, 85, 77)
+    for ((name, score) in names.zip(scores)) {
+        println("$name: ${score}점")
+    }
+
+    // 실전: 객체 컬렉션 질의
+    val products = listOf(
+        Product("키보드", 45000, "전자기기"),
+        Product("마우스", 25000, "전자기기"),
+        Product("커피", 5000, "식품"),
+        Product("쿠키", 3000, "식품"),
+    )
+    val cheapNames = products.filter { it.price &lt; 30000 }.map { it.name }
+    println("3만원 미만: $cheapNames")
+    println("카테고리별 합계: ${products.groupBy { it.category }
+        .mapValues { (_, list) -&gt; list.sumOf { p -&gt; p.price } }}")
+    println("가장 비싼 제품: ${products.maxByOrNull { it.price }}")
+
+    // 실전: 문자열 처리 체인
+    val text = "kotlin은 간결하고 안전한 jvm 언어입니다"
+    val longWords = text.split(" ").filter { it.length &gt;= 4 }
+    println("4글자 이상 단어: $longWords")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('iter1')">Run (실행)</button><button class="reset" onclick="resetLab('iter1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-iter1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 19-2. 시퀀스 — 지연 평가</h3>
+<div class="lab" data-lab="seq1">
+  <div class="lab-head"><span class="badge adv">ADV</span><h4>asSequence로 단락 평가</h4><span class="file">lab_19_2.kt</span></div>
+  <div class="lab-desc">시퀀스는 <b>요소 단위로</b> 파이프라인을 통과합니다. 무한 시퀀스를 만들어도 <code>take</code>로 필요한 만큼만 뽑으면 프로그램이 끝나지 않습니다 — 지연 평가의 힘입니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행. ② <code>println</code>을 체인에 섞어 리스트 방식과 시퀀스 방식의 처리 순서 차이를 관찰하세요. ③ <code>generateSequence</code>의 시드를 바꿔 무한 수열을 실험해 보세요.</div>
+  <textarea spellcheck="false">fun main() {
+    // 리스트 방식: 단계마다 새 리스트 (10개 → 5개 → 5개)
+    val listWay = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+        .filter { it % 2 == 0 }
+        .map { it * 10 }
+    println("리스트 방식: $listWay")
+
+    // 시퀀스 방식: 요소 하나가 파이프라인 전체를 통과
+    val seqWay = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10).asSequence()
+        .filter { println("  filter($it)"); it % 2 == 0 }
+        .map { println("  map($it)"); it * 10 }
+        .toList()
+    println("시퀀스 방식: $seqWay")
+
+    // 단락 평가 — take(2)면 뒤는 아예 처리 안 함
+    val shortCircuit = generateSequence(1) { it + 1 }   // 1,2,3,... 무한!
+        .filter { it % 7 == 0 }
+        .take(3)
+        .toList()
+    println("7의 배수 3개: $shortCircuit")
+
+    // 무한 시퀀스로 피보나치
+    val fib = generateSequence(0L to 1L) { (a, b) -&gt; b to a + b }
+        .map { it.first }
+        .takeWhile { it &lt; 1000 }
+        .toList()
+    println("피보나치(1000 미만): $fib")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('seq1')">Run (실행)</button><button class="reset" onclick="resetLab('seq1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-seq1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<!-- ========== 20장 ========== -->
+<section class="doc" id="p20-sec">
+<h2 id="p20">20장. 스코프 함수</h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li><code>let</code>/<code>run</code>/<code>with</code>/<code>apply</code>/<code>also</code> 5형제의 차이를 구분한다.</li>
+    <li><b>this vs it</b>, <b>반환값 = 블록 결과 vs 수신자</b> 두 축으로 기억한다.</li>
+    <li>객체 생성·설정, 널 검사, 부수효과 같은 실전 용도를 익힌다.</li>
+  </ul>
+</div>
+
+<div class="explain"><b>스코프 함수란?</b> 객체의 컨텍스트 안에서 임시 스코프를 만들어 코드를 간결하게 하는 함수들입니다. 헷갈리면 두 축으로 구분하세요: ① 블록 안에서 객체를 <code>this</code>(apply, run, with)로 부르는가 <code>it</code>(let, also)로 부르는가, ② 반환값이 <b>블록 결과</b>(let, run, with)인가 <b>객체 자신</b>(apply, also)인가.</div>
+
+<table class="tbl">
+  <tr><th>함수</th><th>참조</th><th>반환</th><th>대표 용도</th></tr>
+  <tr><td><code>let</code></td><td><code>it</code></td><td>블록 결과</td><td>널 검사 후 처리, 값 변환</td></tr>
+  <tr><td><code>run</code></td><td><code>this</code></td><td>블록 결과</td><td>객체 설정 후 결과 계산</td></tr>
+  <tr><td><code>with</code></td><td><code>this</code></td><td>블록 결과</td><td>한 객체에 여러 호출 묶기</td></tr>
+  <tr><td><code>apply</code></td><td><code>this</code></td><td>수신자 자신</td><td>객체 생성·설정 (빌더)</td></tr>
+  <tr><td><code>also</code></td><td><code>it</code></td><td>수신자 자신</td><td>로깅 등 부수효과, 체인 유지</td></tr>
+</table>
+
+<h3>실습 20-1. 스코프 함수 5형제</h3>
+<div class="lab" data-lab="scope1">
+  <div class="lab-head"><span class="badge adv">ADV</span><h4>용도별 올바른 선택</h4><span class="file">lab_20_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — 각 함수의 용도 차이 관찰. ② <code>apply</code> 체인에 설정을 추가해 보세요. ③ <code>also</code>를 중간에 넣어 체인이 끊기지 않음을 확인하세요.</div>
+  <textarea spellcheck="false">data class Server(var host: String = "", var port: Int = 0, var ssl: Boolean = false) {
+    fun describe() = "$host:$port (SSL=$ssl)"
+}
+
+fun main() {
+    // apply — 수신자 반환: 생성 + 설정을 한 체인에 (빌더 대체)
+    val server = Server().apply {
+        host = "api.example.com"
+        port = 443
+        ssl = true
+    }
+    println("apply: ${server.describe()}")
+
+    // let — it 반환(블록 결과): 널 검사 후 변환
+    val maybeHost: String? = "backup.example.com"
+    val message = maybeHost?.let { "호스트 확인됨: $it" } ?: "호스트 없음"
+    println("let: $message")
+
+    // with — 하나의 객체에 여러 호출 묶기
+    val summary = with(server) {
+        "${describe()} / 포트 홀수? ${port % 2 == 1}"
+    }
+    println("with: $summary")
+
+    // run — 설정 후 결과 계산 (this 사용)
+    val portStatus = Server("db.local", 5432).run {
+        if (port &gt; 1024) "일반 사용자 포트" else "특권 포트"
+    }
+    println("run: $portStatus")
+
+    // also — 부수효과 후 원 객체 그대로 (체인 유지)
+    val names = listOf("철수", "영희", "민수")
+        .also { println("also: 원본 = $it") }
+        .filter { it.startsWith("김") or (it.length == 2) }
+        .also { println("also: 필터 후 = $it") }
+    println("최종: $names")
+
+    // 실전: apply + also 조합
+    val configured = Server().apply {
+        host = "new.api.com"
+        port = 8080
+    }.also { println("서버 생성됨: $it") }
+    println("configured: ${configured.describe()}")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('scope1')">Run (실행)</button><button class="reset" onclick="resetLab('scope1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-scope1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+</section>
+
+<!-- ========== 21장 ========== -->
+<section class="doc" id="p21-sec">
+<h2 id="p21">21장. 동시성 — 스레드와 코루틴 개념 <span class="tag-core">핵심</span></h2>
+
+<div class="objectives">
+  <strong>학습 목표</strong>
+  <ul>
+    <li><code>Thread</code> 생성과 <code>join</code> 대기로 기본 동시성을 다룬다.</li>
+    <li>공유 상태 수정 시 <b>데이터 경쟁</b>이 왜 생기고, <code>synchronized</code>/<code>AtomicInteger</code>로 어떻게 막는지 이해한다.</li>
+    <li><code>ExecutorService</code>로 작업을 병렬 제출하고 결과를 받는다 (코루틴 async/await의 JVM 기반).</li>
+    <li>코루틴이 이 모델을 어떻게 개선하는지 개념적으로 이해한다 (실습은 스레드 기반).</li>
+  </ul>
+</div>
+
+<div class="explain"><b>왜 스레드부터?</b> 코루틴(kotlinx.coroutines)은 별도 라이브러리라 이 페이지의 실행 환경(Judge0 Kotlin 2.1.10)에서는 동작하지 않습니다. 대신 JVM 동시성의 기반인 <b>스레드 모델</b>을 직접 실험하면, 코루틴이 왜 "경량이고 취소가 쉬운지"까지 자연스럽게 이해됩니다. 실제 코루틴 학습은 로컬 IntelliJ에서 kotlinx.coroutines를 추가해 이어가세요(장 말 안내).</div>
+
+<div class="warn"><b>데이터 경쟁 실험 주의:</b> 실습 21-2의 "경쟁 상태" 코드는 <b>일부러 버그를 남긴 코드</b>입니다. 실행할 때마다 숫자가 달라지는 것 자체가 학습 내용입니다. 실무에서는 이런 코드를 절대 쓰지 않도록 synchronized/Atomic 계열로 방지합니다.</div>
+
+<pre class="code"><span class="k">val</span> t = <span class="t">Thread</span> { <span class="n">println</span>(<span class="s">"별도 스레드"</span>) }
+t.<span class="n">start</span>()          <span class="c">// 실행 시작</span>
+t.<span class="n">join</span>()           <span class="c">// 끝날 때까지 대기</span>
+
+<span class="k">val</span> pool = <span class="t">Executors</span>.<span class="n">newFixedThreadPool</span>(<span class="x">2</span>)
+<span class="k">val</span> future = pool.<span class="n">submit</span>&lt;<span class="t">Int</span>&gt; { 무거운계산() }   <span class="c">// 비동기 제출</span>
+<span class="n">println</span>(future.<span class="n">get</span>())                        <span class="c">// 결과 대기 (async/await와 유사)</span></pre>
+
+<h3>실습 21-1. 스레드 생성과 join</h3>
+<div class="lab" data-lab="cor1">
+  <div class="lab-head"><span class="badge core">CORE</span><h4>Thread, start, join</h4><span class="file">lab_21_1.kt</span></div>
+  <div class="howto"><b>실습 방법:</b> ① [Run]을 여러 번 눌러 출력 순서가 실행마다 달라지는지 관찰 — 이것이 동시성입니다. ② <code>t1.join(); t2.join()</code>을 주석 처리하면 마지막 메시지가 먼저 출력되는지 확인. ③ 스레드 5개로 늘려 보세요.</div>
+  <textarea spellcheck="false">fun main() {
+    println("[메인] 시작 (스레드: ${Thread.currentThread().name})")
+
+    val t1 = Thread {
+        println("[T1] 작업 시작")
+        Thread.sleep(300)                  // 300ms 걸리는 작업
+        println("[T1] 작업 완료")
+    }
+
+    val t2 = Thread {
+        println("[T2] 작업 시작")
+        Thread.sleep(100)                  // 더 짧아도 먼저 끝남
+        println("[T2] 작업 완료")
+    }
+
+    t1.start(); t2.start()                 // 두 작업이 병렬로 실행됨
+    println("[메인] start 후 — 기다리지 않고 지나감")
+
+    t1.join(); t2.join()                   // 전부 끝날 때까지 대기
+    println("[메인] 모든 스레드 종료 확인")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('cor1')">Run (실행)</button><button class="reset" onclick="resetLab('cor1')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-cor1">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 21-2. 데이터 경쟁과 해결책</h3>
+<div class="lab" data-lab="cor2">
+  <div class="lab-head"><span class="badge core">CORE</span><h4>경쟁 상태 → synchronized / AtomicInteger</h4><span class="file">lab_21_2.kt</span></div>
+  <div class="lab-desc">스레드 10개가 하나의 카운터를 각 1,000번 증가시킵니다. 보호 없으면 <b>증가 중 값을 읽어 서로 덮어써서</b> 10,000보다 작게 나옵니다(매번 다름). synchronized와 AtomicInteger는 이를 원자적으로 만듭니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run]을 여러 번 눌러 "보호 없음" 결과가 매번 다른지 확인. ② synchronized/Atomic은 항상 정확히 10000인지 확인. ③ 스레드 수를 늘려 경쟁을 더 심하게 만들어 보세요.</div>
+  <textarea spellcheck="false">import java.util.concurrent.atomic.AtomicInteger
+
+var unsafeCounter = 0                       // 보호 없는 공유 변수 — 위험!
+
+fun main() {
+    // ── 1. 보호 없음 → 데이터 경쟁 (결과가 매번 다름) ──
+    unsafeCounter = 0
+    val threads1 = (1..10).map {
+        Thread { repeat(1000) { unsafeCounter++ } }
+    }
+    threads1.forEach { it.start() }
+    threads1.forEach { it.join() }
+    println("보호 없음: $unsafeCounter (기댓값 10000 — 매번 다르게 나옴)")
+
+    // ── 2. synchronized 블록 ──
+    val lock = Any()
+    var syncCounter = 0
+    val threads2 = (1..10).map {
+        Thread {
+            repeat(1000) {
+                synchronized(lock) { syncCounter++ }   // 한 번에 한 스레드만
+            }
+        }
+    }
+    threads2.forEach { it.start() }
+    threads2.forEach { it.join() }
+    println("synchronized: $syncCounter")
+
+    // ── 3. AtomicInteger (잠금 없는 원자 연산) ──
+    val atomicCounter = AtomicInteger(0)
+    val threads3 = (1..10).map {
+        Thread { repeat(1000) { atomicCounter.incrementAndGet() } }
+    }
+    threads3.forEach { it.start() }
+    threads3.forEach { it.join() }
+    println("AtomicInteger: ${atomicCounter.get()}")
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('cor2')">Run (실행)</button><button class="reset" onclick="resetLab('cor2')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-cor2">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<h3>실습 21-3. ExecutorService — 작업 제출과 결과</h3>
+<div class="lab" data-lab="cor3">
+  <div class="lab-head"><span class="badge core">CORE</span><h4>병렬 제출과 Future.get (async/await의 뿌리)</h4><span class="file">lab_21_3.kt</span></div>
+  <div class="lab-desc">순차 실행은 300ms×3 = 약 900ms, 병렬 제출은 가장 느린 작업만큼(약 300ms) 걸립니다. <code>submit</code>이 돌려주는 <b>Future</b>가 코루틴의 <b>Deferred</b>, <code>get()</code>이 <b>await()</b>의 원형입니다.</div>
+  <div class="howto"><b>실습 방법:</b> ① [Run] 실행 — 순차와 병렬의 시간 차이를 비교. ② <code>shutdown()</code>을 주석 처리해도 프로그램이 끝나지 않는 이유를 생각해 보세요(데몬이 아닌 스레드 풀). ③ invokeAll로도 바꿔 써 보세요.</div>
+  <textarea spellcheck="false">import java.util.concurrent.Executors
+
+fun fetch(name: String): String {
+    Thread.sleep(300)                  // 300ms 걸리는 원격 호출 흉내
+    return "$name-결과"
+}
+
+fun main() {
+    // ── 순차 실행: 300ms × 3 ≈ 900ms ──
+    var start = System.currentTimeMillis()
+    val r1 = fetch("A"); val r2 = fetch("B"); val r3 = fetch("C")
+    println("순차: ${System.currentTimeMillis() - start}ms — $r1/$r2/$r3")
+
+    // ── 병렬 실행: 가장 느린 작업 ≈ 300ms ──
+    val pool = Executors.newFixedThreadPool(3)
+    start = System.currentTimeMillis()
+    val f1 = pool.submit&lt;String&gt; { fetch("A") }    // 즉시 Future 반환
+    val f2 = pool.submit&lt;String&gt; { fetch("B") }
+    val f3 = pool.submit&lt;String&gt; { fetch("C") }
+    println("병렬: ${System.currentTimeMillis() - start}ms에 제출 완료")
+    val all = listOf(f1.get(), f2.get(), f3.get())  // get() = 결과 대기 (await)
+    println("병렬 결과 대기 후: ${System.currentTimeMillis() - start}ms — ${all.joinToString("/")}")
+    pool.shutdown()
+}</textarea>
+  <div class="btns"><button class="run" onclick="runLab('cor3')">Run (실행)</button><button class="reset" onclick="resetLab('cor3')">되돌리기</button></div>
+  <div class="out-label">실행 결과 (Console):</div>
+  <pre class="out" id="out-cor3">[Run 버튼을 누르면 결과가 출력됩니다]</pre>
+</div>
+
+<div class="warn"><b>코루틴으로 가는 길:</b> kotlinx.coroutines는 이 페이지 실행 환경에 포함되지 않아, 실제 코루틴 실습은 로컬 환경에서 하세요. ① IntelliJ에서 Gradle 프로젝트 생성 → <code>build.gradle.kts</code>에 <code>implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")</code> 추가. ② <code>suspend fun</code>, <code>runBlocking</code>, <code>launch</code>, <code>async/await</code> 순으로 이 장의 스레드 실습을 코루틴으로 다시 써 보면 차이가 선명해집니다. 공식 가이드: kotlinlang.org/docs/coroutines-guide.html</div>
+</section>
+
+<!-- ========== 부록: 치트시트 ========== -->
+<section class="doc" id="cheat-sec">
+<h2 id="cheat">부록 A. 치트시트 · Java→Kotlin 번역표</h2>
+
+<div class="objectives">
+  <strong>사용법</strong>
+  <ul>
+    <li>코딩 중 "이거 Kotlin으로 어떻게 하더라?" 할 때 검색하는 용도입니다.</li>
+    <li>개념이 기억나지 않으면 해당 장으로 돌아가 실습과 함께 복습하세요.</li>
+  </ul>
+</div>
+
+<h3>A-1. 변수·함수·제어문</h3>
+<pre class="code"><span class="k">val</span> x = <span class="x">5</span>                   <span class="c">// 불변 (기본!)</span>
+<span class="k">var</span> y = <span class="x">5</span>; y = <span class="x">6</span>            <span class="c">// 가변</span>
+<span class="k">val</span> big = <span class="x">1_000_000L</span>        <span class="c">// Long 리터럴 / 0xFF, 0b1010, f 접미사</span>
+<span class="k">val</span> s = <span class="s">"값: $x, 식: ${x * 2}"</span>  <span class="c">// 문자열 템플릿</span>
+
+<span class="k">fun</span> <span class="n">add</span>(a: <span class="t">Int</span>, b: <span class="t">Int</span>) = a + b               <span class="c">// 표현식 함수</span>
+<span class="k">fun</span> <span class="n">greet</span>(name: <span class="t">String</span>, g: <span class="t">String</span> = <span class="s">"안녕"</span>) { }  <span class="c">// 기본 인자</span>
+<span class="k">fun</span> <span class="n">divmod</span>(a: <span class="t">Int</span>, b: <span class="t">Int</span>) = a / b <span class="k">to</span> a % b    <span class="c">// Pair 다중 반환</span>
+
+<span class="k">val</span> max = <span class="k">if</span> (a &gt; b) a <span class="k">else</span> b                 <span class="c">// if = 표현식</span>
+<span class="k">val</span> msg = <span class="k">when</span> (x) { <span class="x">1</span>, <span class="x">2</span> -&gt; <span class="s">""</span>; <span class="k">in</span> <span class="x">3..9</span> -&gt; <span class="s">""</span>; <span class="k">else</span> -&gt; <span class="s">""</span> }
+<span class="k">for</span> (i <span class="k">in</span> <span class="x">0 until 5</span>) { }      <span class="c">// 0..4 / 1..5 포함 / 10 downTo 1 step 2</span>
+outer@ <span class="k">for</span> (i <span class="k">in</span> <span class="x">1..3</span>) { <span class="k">break</span>@outer }        <span class="c">// 라벨 탈출</span></pre>
+
+<h3>A-2. 클래스·널 안전·예외</h3>
+<pre class="code"><span class="k">class</span> <span class="t">User</span>(<span class="k">val</span> name: <span class="t">String</span>, <span class="k">var</span> age: <span class="t">Int</span>)   <span class="c">// 주 생성자 = 프로퍼티</span>
+<span class="k">data class</span> <span class="t">P</span>(<span class="k">val</span> x: <span class="t">Int</span>, <span class="k">val</span> y: <span class="t">Int</span>)          <span class="c">// equals/hashCode/toString/copy</span>
+<span class="k">sealed class</span> <span class="t">UiState</span> { <span class="k">object</span> <span class="t">L</span>: <span class="t">UiState</span>() }   <span class="c">// when 완전성 보장</span>
+<span class="k">object</span> <span class="t">Singleton</span> { }                            <span class="c">// 싱글턴</span>
+<span class="k">interface</span> <span class="t">A</span> { <span class="k">fun</span> <span class="n">f</span>() { } }                     <span class="c">// 기본 구현 가능</span>
+<span class="k">open class</span> <span class="t">B</span> { <span class="k">open fun</span> <span class="n">f</span>() { } }               <span class="c">// 기본 final, open만 상속</span>
+
+<span class="k">val</span> len = s?.length              <span class="c">// 안전 호출</span>
+<span class="k">val</span> n = s?.length ?: <span class="x">0</span>           <span class="c">// 엘비스 기본값</span>
+s?.<span class="n">let</span> { <span class="n">print</span>(it) }             <span class="c">// 널 아닐 때만</span>
+<span class="k">val</span> v = s!!                      <span class="c">// 단언 — 최후의 수단</span>
+
+<span class="n">require</span>(age &gt;= <span class="x">0</span>) { <span class="s">"메시지"</span> }    <span class="c">// IllegalArgumentException (인자 계약)</span>
+<span class="k">try</span> { x } <span class="k">catch</span> (e: <span class="t">E</span>) { y }     <span class="c">// try도 표현식</span></pre>
+
+<h3>A-3. 컬렉션·람다·코루틴</h3>
+<pre class="code"><span class="k">val</span> list = listOf(<span class="x">1</span>, <span class="x">2</span>, <span class="x">3</span>)               <span class="c">// 읽기전용</span>
+<span class="k">val</span> mut = mutableListOf(<span class="x">1</span>, <span class="x">2</span>, <span class="x">3</span>)          <span class="c">// 가변 (ArrayList)</span>
+<span class="k">val</span> map = mapOf(<span class="s">"a"</span> <span class="k">to</span> <span class="x">1</span>)                 <span class="c">// to = Pair 생성</span>
+list.getOrNull(<span class="x">99</span>)                        <span class="c">// 범위 밖 null</span>
+
+list.filter { it &gt; <span class="x">2</span> }.map { it * <span class="x">2</span> }     <span class="c">// 조합</span>
+list.sortedBy { it }.take(<span class="x">3</span>)               <span class="c">// 정렬+자르기</span>
+list.groupBy { it % <span class="x">2</span> }                    <span class="c">// 그룹핑</span>
+list.asSequence().filter { }.take(<span class="x">3</span>).toList()   <span class="c">// 지연 평가</span>
+
+obj?.<span class="n">let</span> { }      <span class="c">// 널검사+변환</span>   obj.<span class="n">apply</span> { }   <span class="c">// 설정 (this, 자신 반환)</span>
+with(obj) { }     <span class="c">// 묶기</span>          obj.<span class="n">also</span> { }    <span class="c">// 부수효과 (it, 자신 반환)</span>
+
+<span class="k">val</span> t = <span class="t">Thread</span> { }                 <span class="c">// 스레드 생성</span>
+t.<span class="n">start</span>(); t.<span class="n">join</span>()                 <span class="c">// 실행 / 종료 대기</span>
+<span class="n">synchronized</span>(lock) { counter++ }    <span class="c">// 임계영역 — 한 스레드만</span>
+<span class="t">AtomicInteger</span>(<span class="x">0</span>).<span class="n">incrementAndGet</span>()  <span class="c">// 잠금 없는 원자 증가</span>
+<span class="k">val</span> pool = <span class="t">Executors</span>.<span class="n">newFixedThreadPool</span>(<span class="x">3</span>)
+<span class="k">val</span> f = pool.<span class="n">submit</span> { 작업() }      <span class="c">// 비동기 제출 → Future</span>
+<span class="k">val</span> r = f.<span class="n">get</span>()                     <span class="c">// 결과 대기 (await에 해당)</span>
+pool.<span class="n">shutdown</span>()                     <span class="c">// 풀 종료</span></pre>
+
+<h3>A-4. Java→Kotlin 번역표</h3>
+<table class="tbl">
+  <tr><th>Java</th><th>Kotlin</th><th>비고</th></tr>
+  <tr><td><code>final int x = 5;</code></td><td><code>val x = 5</code></td><td>val이 기본</td></tr>
+  <tr><td><code>String s = null</code> 위험</td><td><code>String?</code>만 널 가능</td><td>컴파일 타임 차단</td></tr>
+  <tr><td><code>instanceof</code> + 캐스트</td><td><code>is</code> + 스마트 캐스트</td><td>캐스트 불필요</td></tr>
+  <tr><td><code>switch</code> + break</td><td><code>when</code></td><td>fall-through 없음</td></tr>
+  <tr><td>getter/setter 수십 줄</td><td>프로퍼티</td><td><code>obj.name</code> 접근</td></tr>
+  <tr><td><code>equals</code>/<code>hashCode</code> 수동</td><td><code>data class</code></td><td>copy도 자동</td></tr>
+  <tr><td><code>enum</code> + switch default</td><td><code>sealed</code> + <code>when</code></td><td>완전성 검사</td></tr>
+  <tr><td><code>static</code> 유틸</td><td>최상위 함수 / <code>companion object</code></td><td>—</td></tr>
+  <tr><td><code>Singleton</code> 패턴</td><td><code>object</code></td><td>스레드 안전</td></tr>
+  <tr><td><code>StringUtils.isEmpty(s)</code></td><td><code>fun String.isEmpty2()</code></td><td>확장 함수</td></tr>
+  <tr><td>오버로드 생성자 여러 개</td><td>기본 인자 + 이름 붙은 인자</td><td>—</td></tr>
+  <tr><td><code>List.of</code> / <code>new ArrayList</code></td><td><code>listOf</code> / <code>mutableListOf</code></td><td>읽기/쓰기 타입 분리</td></tr>
+  <tr><td>Stream API</td><td>컬렉션 연산 / Sequence</td><td>더 간결</td></tr>
+  <tr><td>checked exception</td><td>없음 (require/check)</td><td>throws 강제 없음</td></tr>
+  <tr><td>스레드 + 콜백</td><td>코루틴 (suspend) ※라이브러리</td><td>순차 코드 모양</td></tr>
+</table>
+</section>
+
+<!-- ========== 부록: 에러 해결 ========== -->
+<section class="doc" id="errfix-sec">
+<h2 id="errfix">부록 B. 컴파일 에러 빠른 해결 가이드</h2>
+
+<div class="explain">Kotlin 컴파일러의 에러 메시지는 <b>원인을 명확히 알려줍니다</b>. 겁내지 말고 끝까지 읽는 습관이 최고의 학습법입니다. 아래는 초보자가 90% 이상 만나는 에러입니다.</div>
+
+<table class="tbl">
+  <tr><th>에러 메시지</th><th>원인</th><th>해결</th><th>관련 장</th></tr>
+  <tr><td><code>val cannot be reassigned</code></td><td>val 재할당</td><td><code>var</code>로 선언하거나 불변 유지</td><td>4장</td></tr>
+  <tr><td><code>null can not be a value of a non-null type</code></td><td>비널 타입에 null 대입</td><td>타입에 <code>?</code> 추가 검토</td><td>1, 11장</td></tr>
+  <tr><td><code>only safe (?.) or non-null asserted (!!.) calls are allowed</code></td><td>널 가능 값 직접 접근</td><td><code>?.</code>, <code>?:</code>, null 체크 중 선택</td><td>11장</td></tr>
+  <tr><td><code>type mismatch: inferred type is X but Y was expected</code></td><td>타입 불일치</td><td>변환 함수(<code>toInt()</code> 등) 또는 타입 수정</td><td>4장</td></tr>
+  <tr><td><code>'when' expression must be exhaustive</code></td><td>when 분기 누락</td><td><code>else</code> 추가 또는 빠진 case 작성</td><td>6, 10장</td></tr>
+  <tr><td><code>too many/few arguments... no value passed for parameter</code></td><td>필수 인자 누락</td><td>기본 인자 추가 또는 인자 전달</td><td>5장</td></tr>
+  <tr><td><code>unresolved reference</code></td><td>존재하지 않는 이름/import 누락</td><td>오타 확인, import 추가</td><td>17장</td></tr>
+  <tr><td><code>this type has a constructor, and thus must be initialized here</code></td><td>부모 생성자 호출 누락</td><td><code>: Parent(args)</code> 작성</td><td>8장</td></tr>
+  <tr><td><code>cannot override final member</code></td><td>final 멤버 재정의</td><td>부모에 <code>open</code> 추가</td><td>8장</td></tr>
+  <tr><td><code>unresolved reference: kotlinx</code></td><td>코루틴 라이브러리 미포함 환경</td><td>Gradle에 kotlinx-coroutines 추가 (로컬)</td><td>21장</td></tr>
+  <tr><td><code>IndexOutOfBoundsException</code> (런타임)</td><td>범위 밖 인덱스</td><td><code>getOrNull()</code> 사용</td><td>13장</td></tr>
+  <tr><td><code>NumberFormatException</code> (런타임)</td><td>숫자 변환 실패</td><td><code>toIntOrNull()</code> + try</td><td>12장</td></tr>
+</table>
+
+<div class="warn"><b>학습 마무리 로드맵:</b> 이 페이지의 실습을 모두 통과했다면 ① 로컬 IntelliJ/Gradle로 18장 실습을 재현해 보고, ② <a href="https://play.kotlinlang.org/ko" target="_blank">Kotlin Playground</a>와 <a href="https://www.jetbrains.com/academy/" target="_blank">JetBrains Academy</a>로 손 감각을 다지고, ③ 공식 <a href="https://kotlinlang.org/docs/home.html" target="_blank">Kotlin Docs</a>의 코루틴·직렬화 가이드로 다음 단계로 나아가세요. 안드로이드가 목표라면 Compose, 서버라면 Ktor가 자연스러운 다음 관문입니다.</div>
+</section>
+
+</main>
+<button class="top-btn" id="top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲</button>
+</div>
+<script>
+/* ===== Judge0 CE 실행 (Kotlin 2.1.10, Python 불필요 — file:// 에서도 직접 동작) ===== */
+const API_BASE = "https://ce.judge0.com/submissions";
+const LANG_KOTLIN = 111;        // Kotlin (2.1.10)
+const ORIG = {};                // 원본 코드 보관
+
+function outEl(id) { return document.getElementById("out-" + id); }
+
+function b64enc(str) {
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+function b64dec(b64) {
+  if (!b64) return "";
+  return decodeURIComponent(escape(atob(b64)));
+}
+
+/* 제출 생성 (속도제한 403/429 시 자동 재시도) → 완료 폴링 → 결과 반환 */
+async function createSubmission(body) {
+  let lastStatus = 0;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (attempt > 0) {
+      const wait = 3000 * attempt;                  // 3초 → 6초 → 9초 → 12초
+      await new Promise(function(r) { setTimeout(r, wait); });
+    }
+    const resp = await fetch(API_BASE + "?base64_encoded=true", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (resp.ok) return resp.json();
+    lastStatus = resp.status;
+    if (resp.status !== 403 && resp.status !== 429) throw new Error("제출 실패 (" + resp.status + ")");
+    // 403/429 = 속도제한 → 잠시 후 재시도
+  }
+  throw new Error("요청이 많습니다 — 잠시 후 다시 시도하세요 (" + lastStatus + ")");
+}
+
+async function runOnJudge0(code) {
+  const body = {
+    language_id: LANG_KOTLIN,
+    source_code: b64enc(code),       // 한글·특수문자 안전을 위해 base64로 전송
+    cpu_time_limit: 15,
+    cpu_extra_time: 5,
+    wall_time_limit: 30
+  };
+  const { token } = await createSubmission(body);
+
+  // 완료될 때까지 폴링 (최대 90초, 속도제한 견내도록 간격 조정)
+  for (let i = 0; i < 60; i++) {
+    await new Promise(function(r) { setTimeout(r, i < 10 ? 1500 : 1000); });
+    let r;
+    try {
+      r = await fetch(API_BASE + "/" + token + "?base64_encoded=true");
+    } catch (e) { continue; }
+    if (r.status === 403 || r.status === 429) {     // 폴링 중 속도제한 — 잠시 후 재시도
+      await new Promise(function(rr) { setTimeout(rr, 4000); });
+      continue;
+    }
+    if (!r.ok) continue;
+    const result = await r.json();
+    if (result.status && result.status.id >= 3) {   // 3=Accepted 이상이면 종료 상태
+      return result;
+    }
+  }
+  throw new Error("실행 시간 초과 — 다시 시도하세요");
+}
+
+async function runLab(id) {
+  const area = document.querySelector('[data-lab="' + id + '"] textarea');
+  const out = outEl(id);
+  out.style.color = "#ffff00";
+  out.textContent = "컴파일 및 실행 중... (약 5~20초)";
+  try {
+    const result = await runOnJudge0(area.value);
+    const sid = (result.status || {}).id || 0;
+    const desc = (result.status || {}).description || "";
+
+    if (sid === 6) {                                  // 컴파일 오류
+      const compileOut = b64dec(result.compile_output);
+      const lines = compileOut.split("\n")
+        .filter(function(l) { return l.indexOf("error:") !== -1 || l.indexOf("warning:") !== -1; })
+        .slice(0, 15);
+      out.style.color = "#ff6b6b";
+      out.textContent = "[컴파일 오류]\n" + (lines.length ? lines.join("\n") : compileOut);
+      return;
+    }
+
+    let stdout = b64dec(result.stdout);
+    const stderr = b64dec(result.stderr);
+
+    if (sid === 5) {                                  // 시간 초과
+      out.style.color = "#ffcc00";
+      out.textContent = "[시간 초과] 무한 루프가 없는지 확인하세요\n" + stdout;
+      return;
+    }
+    if (sid === 3) {                                  // 정상 종료
+      out.style.color = stdout ? "#00ff00" : "#ffffff";
+      out.textContent = stdout || (stderr ? stderr : "실행 결과가 없습니다.");
+      return;
+    }
+    // 런타임 오류 (NPE 등) 또는 기타 비정상 종료
+    const firstLine = stderr.split("\n")
+      .filter(function(l) { return l.indexOf("Exception") !== -1 || l.indexOf("Error") !== -1; })[0] || desc;
+    out.style.color = "#ff6b6b";
+    out.textContent = "[실행 중 오류] " + firstLine + "\n" + stdout;
+  } catch (err) {
+    out.style.color = "#ff6b6b";
+    out.textContent = "통신 에러: " + err.message;
+  }
+}
+
+function resetLab(id) {
+  if (ORIG[id] !== undefined) {
+    const el = document.querySelector('[data-lab="' + id + '"] textarea');
+    el.value = ORIG[id];
+    adjustHeight(el);
+  }
+}
+
+/* textarea 자동 세로 확장 */
+function adjustHeight(el) {
+  el.style.height = 'auto';
+  el.style.height = (el.scrollHeight + 10) + 'px';
+}
+document.addEventListener("DOMContentLoaded", function() {
+  document.querySelectorAll(".lab textarea").forEach(function(el) {
+    adjustHeight(el);
+    el.addEventListener("input", function() { adjustHeight(el); });
+    // 원본 코드 캡처 (페이지 로드 시점, 사용자 수정 전)
+    const lab = el.closest(".lab");
+    if (lab) ORIG[lab.dataset.lab] = el.value;
+  });
+});
+
+/* ===== 사이드바 그룹 토글 ===== */
+document.querySelectorAll("#nav .grp").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    const list = document.getElementById(btn.dataset.t);
+    const shown = list.style.display !== "none";
+    list.style.display = shown ? "none" : "block";
+    btn.textContent = btn.textContent.replace(shown ? "▼" : "▲", shown ? "▶" : "▼");
+  });
+});
+
+/* ===== 스크롤 스파이: 현재 섹션 하이라이트 ===== */
+const navLinks = [...document.querySelectorAll('#nav ul a')];
+window.addEventListener("scroll", function() {
+  const btn = document.getElementById("top-btn");
+  btn.style.display = window.scrollY > 400 ? "block" : "none";
+
+  let current = "";
+  document.querySelectorAll("h2[id]").forEach(function(h) {
+    if (window.scrollY >= h.offsetTop - 120) current = h.id;
+  });
+  navLinks.forEach(function(a) {
+    a.classList.toggle("active", a.getAttribute("href") === "#" + current);
+  });
+});
+</script>
+</body>
+</html>
